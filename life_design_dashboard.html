@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Design Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani, JetBrains Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            void: '#0a0a0e',
+            panel: '#111117',
+            cyberBlue: '#3b82f6',
+            cyberPurple: '#a855f7',
+            cyberRed: '#ff2a5f',
+            cyberMagenta: '#d946ef',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Obsidian-Charcoal Grid & Atmospheric Purple/Blue/Red Undertones */
+    body {
+      background-color: #0a0a0e;
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(168, 85, 247, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 86% 22%, rgba(59, 130, 246, 0.09) 0%, transparent 44%),
+        radial-gradient(circle at 52% 88%, rgba(255, 42, 95, 0.08) 0%, transparent 48%),
+        linear-gradient(rgba(168, 85, 247, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #e4e4e7;
+      overflow-x: hidden;
+    }
+
+    /* Sci-Fi Carbon-Obsidian Glassmorphism Card with Corner Reticles */
+    .hud-panel {
+      background: linear-gradient(145deg, rgba(20, 20, 28, 0.88) 0%, rgba(11, 11, 16, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(139, 92, 246, 0.04);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-panel:hover {
+      border-color: rgba(168, 85, 247, 0.42);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.75), inset 0 0 26px rgba(59, 130, 246, 0.07);
+    }
+
+    /* Subtle HUD Corner Brackets (Purple & Blue Dual-Tone) */
+    .hud-bracket::before,
+    .hud-bracket::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .hud-bracket::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid rgba(168, 85, 247, 0.75);
+      border-left: 2px solid rgba(168, 85, 247, 0.75);
+      border-top-left-radius: 0.75rem;
+    }
+    .hud-bracket::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid rgba(59, 130, 246, 0.75);
+      border-right: 2px solid rgba(59, 130, 246, 0.75);
+      border-bottom-right-radius: 0.75rem;
+    }
+
+    /* Custom Scrollbar for Feed & Checklists */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 10, 14, 0.9);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.32);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 42, 95, 0.55);
+    }
+
+    /* SVG Gauge Ring Smooth Transition */
+    .gauge-progress {
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-purple-500/30 selection:text-purple-200">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="hud-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-[#111117]/95 border border-purple-500/50 text-purple-200 px-4 py-2.5 rounded-lg shadow-[0_0_24px_rgba(168,85,247,0.3)] font-mono text-xs flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+      <span id="hud-toast-msg">Dashboard updated</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- 1. TOP DASHBOARD HEADER -->
+    <header class="hud-panel hud-bracket rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand & Live Status -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-purple-500/15 via-blue-500/10 to-rose-500/15 border border-purple-400/40 flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(168,85,247,0.25)]">
+            <svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12 2 22 12 12 22 2 12 12 2" />
+              <circle cx="12" cy="12" r="3" stroke="#ff2a5f" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" stroke="#3b82f6" />
+              <line x1="18" y1="12" x2="22" y2="12" stroke="#3b82f6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-orbitron text-lg sm:text-xl md:text-2xl font-bold tracking-wider text-zinc-100">
+                DESIGNING YOUR LIFE <span class="text-rose-500">//</span> DASHBOARD
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono bg-blue-500/15 text-blue-300 border border-blue-500/35">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                ACTIVE
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs font-mono text-zinc-400">
+              <span id="live-clock">--:--:--</span>
+              <span class="hidden sm:inline text-zinc-600">|</span>
+              <span>PERSONAL COMPASS</span>
+              <span class="hidden md:inline text-zinc-600">|</span>
+              <span id="balance-diagnostic" class="text-purple-300">BALANCE: STEADY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center/Right: Overall Score & Presets -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-zinc-800/90">
+          <!-- Overall Life Balance Score -->
+          <div class="flex items-center gap-3 bg-[#0c0c11]/90 border border-purple-500/25 rounded-lg px-3.5 py-2">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Life Score</div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="overall-score" class="font-orbitron text-2xl font-bold text-purple-300">76</span>
+                <span class="font-mono text-xs text-zinc-400">%</span>
+              </div>
+            </div>
+            <div class="h-8 w-[1px] bg-zinc-800"></div>
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Alignment</div>
+              <div id="harmonic-badge" class="font-mono text-xs font-bold text-blue-400">WELL BALANCED</div>
+            </div>
+          </div>
+
+          <!-- Preset Mode Switcher -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-[#0c0c11]/90 p-1.5 rounded-lg border border-zinc-800">
+            <span class="text-[10px] font-mono text-zinc-400 uppercase px-1.5 hidden sm:inline">Focus:</span>
+            <button onclick="applyPreset('baseline')" data-preset="baseline" class="preset-btn px-2.5 py-1.5 rounded-md font-mono text-xs transition bg-purple-500/20 text-purple-300 border border-purple-400/40">
+              Balanced
+            </button>
+            <button onclick="applyPreset('sprint')" data-preset="sprint" class="preset-btn px-2.5 py-1.5 rounded-md font-mono text-xs transition text-zinc-400 hover:text-zinc-200 border border-transparent">
+              Deep Work
+            </button>
+            <button onclick="applyPreset('recovery')" data-preset="recovery" class="preset-btn px-2.5 py-1.5 rounded-md font-mono text-xs transition text-zinc-400 hover:text-zinc-200 border border-transparent">
+              Recharge
+            </button>
+          </div>
+
+          <!-- Quick Check-in Button -->
+          <button onclick="quickCheckIn()" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-purple-600/25 via-blue-600/20 to-rose-600/25 hover:from-purple-600/35 hover:to-rose-600/35 border border-purple-400/50 text-zinc-100 font-mono text-xs font-medium tracking-wide transition shadow-[0_0_16px_rgba(168,85,247,0.2)] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            SAVE CHECK-IN
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. FOUR CORE PILLARS GRID (HEALTH, WORK, PLAY, LOVE) -->
+    <section aria-label="Core Life Areas">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 bg-rose-500 rotate-45 shadow-[0_0_8px_#ff2a5f]"></span>
+          <h2 class="font-rajdhani text-base sm:text-lg font-bold uppercase tracking-widest text-zinc-200">
+            Four Core Life Areas &amp; Activity Checklists
+          </h2>
+        </div>
+        <span class="font-mono text-[11px] text-zinc-400 hidden sm:inline">CHECK OFF ACTIVITIES TO UPDATE YOUR SCORES</span>
+      </div>
+
+      <div id="pillars-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Pillar Cards rendered dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 3. LIFE BALANCE CHART (RADAR) & GOOD TIME JOURNAL -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column (5 cols): Life Balance SVG Radar Visualization -->
+      <div class="lg:col-span-5 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-zinc-800/90 pb-3">
+            <div>
+              <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7]"></span>
+                LIFE BALANCE COMPASS
+              </h2>
+              <p class="font-mono text-[11px] text-zinc-400 mt-0.5">4-AREA HARMONY &amp; SHAPE</p>
+            </div>
+            <span id="symmetry-score" class="px-2.5 py-1 rounded bg-[#0c0c12] border border-purple-500/35 font-mono text-xs text-purple-300">
+              BALANCE: 88%
+            </span>
+          </div>
+
+          <!-- Responsive Interactive SVG Radar Container -->
+          <div class="relative my-4 flex items-center justify-center">
+            <svg id="equilibrium-radar" viewBox="0 0 360 360" class="w-full max-w-[330px] h-auto overflow-visible select-none">
+              <defs>
+                <linearGradient id="radarPolyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff2a5f" stop-opacity="0.34" />
+                  <stop offset="50%" stop-color="#a855f7" stop-opacity="0.30" />
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.32" />
+                </linearGradient>
+                <linearGradient id="radarStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff2a5f" />
+                  <stop offset="50%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#3b82f6" />
+                </linearGradient>
+                <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Concentric Diamond Reference Rings (25%, 50%, 75%, 100%) -->
+              <g stroke="rgba(168, 85, 247, 0.16)" stroke-width="1" fill="none">
+                <polygon points="180,150 210,180 180,210 150,180" stroke-dasharray="2 3" />
+                <polygon points="180,120 240,180 180,240 120,180" />
+                <polygon points="180,90 270,180 180,270 90,180" stroke-dasharray="2 3" />
+                <polygon points="180,60 300,180 180,300 60,180" stroke="rgba(59, 130, 246, 0.30)" />
+              </g>
+
+              <!-- Outer Reticle Circle -->
+              <circle cx="180" cy="180" r="128" fill="none" stroke="rgba(161, 161, 170, 0.16)" stroke-width="1" stroke-dasharray="4 6" />
+
+              <!-- Axis Crosshairs -->
+              <line x1="180" y1="48" x2="180" y2="312" stroke="rgba(168, 85, 247, 0.24)" stroke-width="1" />
+              <line x1="48" y1="180" x2="312" y2="180" stroke="rgba(59, 130, 246, 0.24)" stroke-width="1" />
+
+              <!-- Scale Labels -->
+              <g font-family="JetBrains Mono, monospace" font-size="8" fill="#71717a">
+                <text x="184" y="152">25</text>
+                <text x="184" y="122">50</text>
+                <text x="184" y="92">75</text>
+                <text x="184" y="62">100</text>
+              </g>
+
+              <!-- Dynamic User Data Polygon -->
+              <polygon
+                id="radar-polygon"
+                points="180,90 270,180 180,270 90,180"
+                fill="url(#radarPolyGrad)"
+                stroke="url(#radarStrokeGrad)"
+                stroke-width="2.4"
+                filter="url(#neonGlow)"
+              />
+
+              <!-- Dynamic Vertex Nodes -->
+              <circle id="node-health" cx="180" cy="90" r="5.5" fill="#ff2a5f" stroke="#0a0a0e" stroke-width="2" />
+              <circle id="node-work" cx="270" cy="180" r="5.5" fill="#3b82f6" stroke="#0a0a0e" stroke-width="2" />
+              <circle id="node-play" cx="180" cy="270" r="5.5" fill="#a855f7" stroke="#0a0a0e" stroke-width="2" />
+              <circle id="node-love" cx="90" cy="180" r="5.5" fill="#e879f9" stroke="#0a0a0e" stroke-width="2" />
+
+              <!-- Axis Labels & Live Percentage Readouts -->
+              <g font-family="Orbitron, sans-serif" font-weight="700" font-size="11" text-anchor="middle">
+                <!-- TOP: HEALTH (Crimson Red) -->
+                <text x="180" y="24" fill="#ff4d79" letter-spacing="1.5">HEALTH</text>
+                <text id="radar-val-health" x="180" y="38" font-family="JetBrains Mono, monospace" font-size="10" fill="#fda4af">75%</text>
+
+                <!-- RIGHT: WORK (Electric Blue) -->
+                <text x="334" y="176" fill="#60a5fa" letter-spacing="1.5">WORK</text>
+                <text id="radar-val-work" x="334" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#bfdbfe">80%</text>
+
+                <!-- BOTTOM: PLAY (Ultraviolet Purple) -->
+                <text x="180" y="334" fill="#c084fc" letter-spacing="1.5">PLAY</text>
+                <text id="radar-val-play" x="180" y="348" font-family="JetBrains Mono, monospace" font-size="10" fill="#e9d5ff">65%</text>
+
+                <!-- LEFT: LOVE (Magenta-Violet) -->
+                <text x="26" y="176" fill="#e879f9" letter-spacing="1.5">LOVE</text>
+                <text id="radar-val-love" x="26" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#f5d0fe">82%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Summary & Insight Box -->
+        <div class="bg-[#0c0c12]/90 border border-zinc-800 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span class="text-zinc-400">CURRENT SCORES:</span>
+            <span id="vector-coords" class="text-blue-400">[H:75% | W:80% | P:65% | L:82%]</span>
+          </div>
+          <p id="advisory-text" class="text-xs text-zinc-300 leading-relaxed font-mono">
+            &gt; INSIGHT: Your four areas are well balanced. Consider checking off a Play activity to keep creative energy high.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column (7 cols): Good Time Journal -->
+      <div class="lg:col-span-7 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <!-- Journal Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 pb-3">
+            <div>
+              <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#ff2a5f]"></span>
+                GOOD TIME JOURNAL
+              </h2>
+              <p class="font-mono text-[11px] text-zinc-400 mt-0.5">TRACK ENERGY, ENGAGEMENT &amp; FLOW MOMENTS</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="clearReflections()" class="px-2.5 py-1 rounded bg-[#14141c] hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-300 font-mono text-[11px] transition">
+                CLEAR ENTRIES
+              </button>
+              <button onclick="resetAllData()" class="px-2.5 py-1 rounded bg-[#14141c] hover:bg-purple-950/60 border border-zinc-800 hover:border-purple-500/50 text-zinc-400 hover:text-purple-300 font-mono text-[11px] transition">
+                RESET ALL
+              </button>
+            </div>
+          </div>
+
+          <!-- New Reflection Input Form -->
+          <form id="reflection-form" onsubmit="addReflection(event)" class="mt-4 bg-[#0c0c12]/90 border border-purple-500/20 rounded-lg p-3.5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <!-- Pillar Tag Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-pillar" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Life Area</label>
+                <select id="reflection-pillar" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-zinc-200 outline-none">
+                  <option value="health">HEALTH // Vitality</option>
+                  <option value="work">WORK // Purpose</option>
+                  <option value="play">PLAY // Curiosity</option>
+                  <option value="love">LOVE // Connection</option>
+                </select>
+              </div>
+
+              <!-- Prompt Type Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-type" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Moment Type</label>
+                <select id="reflection-type" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-zinc-200 outline-none">
+                  <option value="ENERGY BOOST">+ Energy Boost</option>
+                  <option value="FLOW STATE">* Flow State</option>
+                  <option value="NEW EXPERIMENT">&gt; New Experiment</option>
+                  <option value="ENERGY DRAIN">- Energy Drain</option>
+                </select>
+              </div>
+
+              <!-- Energy Impact Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-impact" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Score Impact</label>
+                <select id="reflection-impact" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-purple-300 outline-none">
+                  <option value="5">+5% High Energy</option>
+                  <option value="2">+2% Slight Lift</option>
+                  <option value="0">0% Note Only</option>
+                  <option value="-4">-4% Draining</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="reflection-input"
+                type="text"
+                required
+                maxlength="180"
+                placeholder="Write a note about what gave you energy, put you in flow, or an idea to try..."
+                class="flex-1 bg-[#14141c] border border-zinc-700/80 focus:border-blue-400 rounded-md px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none font-sans"
+              />
+              <button type="submit" class="px-4 py-2 rounded-md bg-gradient-to-r from-purple-600/30 to-blue-600/30 hover:from-purple-600/45 hover:to-blue-600/45 border border-purple-400/50 text-zinc-100 font-mono text-xs font-semibold tracking-wider transition shrink-0">
+                ADD ENTRY
+              </button>
+            </div>
+          </form>
+
+          <!-- Filter Tabs for Feed -->
+          <div class="flex items-center gap-1.5 mt-4 mb-2.5 overflow-x-auto pb-1">
+            <button onclick="setFeedFilter('all')" data-filter="all" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] bg-purple-500/20 text-purple-300 border border-purple-400/40">
+              ALL ENTRIES
+            </button>
+            <button onclick="setFeedFilter('health')" data-filter="health" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-rose-400 border border-transparent">
+              HEALTH
+            </button>
+            <button onclick="setFeedFilter('work')" data-filter="work" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-blue-400 border border-transparent">
+              WORK
+            </button>
+            <button onclick="setFeedFilter('play')" data-filter="play" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-purple-400 border border-transparent">
+              PLAY
+            </button>
+            <button onclick="setFeedFilter('love')" data-filter="love" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-fuchsia-400 border border-transparent">
+              LOVE
+            </button>
+          </div>
+
+          <!-- Scrolling Journal Feed -->
+          <div id="reflection-feed" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+            <!-- Feed entries rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Reflection Prompt Strip -->
+        <div class="mt-4 pt-3 border-t border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-zinc-400">
+          <div class="flex items-center gap-2">
+            <span class="text-rose-400">REFLECTION PROMPT:</span>
+            <span id="odyssey-prompt" class="text-zinc-300">"What activity made you lose track of time this week?"</span>
+          </div>
+          <button onclick="cyclePrompt()" class="text-blue-400 hover:text-purple-300 underline underline-offset-2 self-start sm:self-auto shrink-0">
+            Next Prompt &rarr;
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT STATE & CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEY = 'life_design_dashboard_v2';
+
+    const PILLAR_META = {
+      health: {
+        id: 'health',
+        name: 'HEALTH',
+        subtitle: 'Vitality, Sleep & Movement',
+        color: '#ff2a5f', // Crimson Neon Red
+        tailwindText: 'text-rose-400',
+        tailwindBorder: 'border-rose-500/35',
+        tailwindBg: 'bg-rose-500/10',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`
+      },
+      work: {
+        id: 'work',
+        name: 'WORK',
+        subtitle: 'Purpose, Focus & Craft',
+        color: '#3b82f6', // Electric Cobalt Blue
+        tailwindText: 'text-blue-400',
+        tailwindBorder: 'border-blue-500/35',
+        tailwindBg: 'bg-blue-500/10',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+      },
+      play: {
+        id: 'play',
+        name: 'PLAY',
+        subtitle: 'Curiosity, Joy & Fun',
+        color: '#a855f7', // Ultraviolet Purple
+        tailwindText: 'text-purple-400',
+        tailwindBorder: 'border-purple-500/35',
+        tailwindBg: 'bg-purple-500/10',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      love: {
+        id: 'love',
+        name: 'LOVE',
+        subtitle: 'Relationships & Community',
+        color: '#e879f9', // Magenta-Violet
+        tailwindText: 'text-fuchsia-400',
+        tailwindBorder: 'border-fuchsia-500/35',
+        tailwindBg: 'bg-fuchsia-500/10',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+      }
+    };
+
+    // Focus presets toggle specific sets of activities in each checklist
+    const PRESETS = {
+      baseline: {
+        health: [true, true, true, false, true, false],
+        work:   [true, true, true, true, false, false],
+        play:   [true, true, false, true, false, false],
+        love:   [true, true, true, false, true, false]
+      },
+      sprint: {
+        health: [true, false, true, false, true, false],
+        work:   [true, true, true, true, true, true],
+        play:   [false, true, false, false, false, false],
+        love:   [true, false, false, true, false, false]
+      },
+      recovery: {
+        health: [true, true, true, true, true, true],
+        work:   [true, false, false, true, false, false],
+        play:   [true, true, true, true, true, false],
+        love:   [true, true, true, true, true, false]
+      }
+    };
+
+    const ODYSSEY_PROMPTS = [
+      '"What activity made you lose track of time this week?"',
+      '"If money and status were irrelevant, what would your second life path look like?"',
+      '"Which conversation recently left you feeling genuinely energized?"',
+      '"What small, low-cost experiment can you try in the next 48 hours?"',
+      '"Where are you spending too much energy on Work at the expense of Play?"'
+    ];
+
+    const DEFAULT_STATE = {
+      scores: {
+        health: 67,
+        work: 67,
+        play: 50,
+        love: 67
+      },
+      bonusScores: {
+        health: 0,
+        work: 0,
+        play: 0,
+        love: 0
+      },
+      activePreset: 'baseline',
+      feedFilter: 'all',
+      promptIndex: 0,
+      actions: {
+        health: [
+          { id: 'h1', label: '7-8 hours of quality sleep', done: true },
+          { id: 'h2', label: '30 min walk, run, or workout', done: true },
+          { id: 'h3', label: 'Drink 2L of water today', done: true },
+          { id: 'h4', label: '10 min stretching or mobility', done: false },
+          { id: 'h5', label: 'Eat balanced, whole-food meals', done: true },
+          { id: 'h6', label: 'Screen-free wind-down before bed', done: false }
+        ],
+        work: [
+          { id: 'w1', label: '90 min uninterrupted deep work', done: true },
+          { id: 'w2', label: 'Complete top priority milestone', done: true },
+          { id: 'w3', label: 'Learn or practice a core skill', done: true },
+          { id: 'w4', label: 'Clear inbox & organize next steps', done: true },
+          { id: 'w5', label: 'Take mindful breaks between tasks', done: false },
+          { id: 'w6', label: 'Reflect on weekly career direction', done: false }
+        ],
+        play: [
+          { id: 'p1', label: '45 min on a creative hobby or music', done: true },
+          { id: 'p2', label: 'Explore a topic purely out of curiosity', done: true },
+          { id: 'p3', label: 'Play a game or sport just for fun', done: false },
+          { id: 'p4', label: 'Spend time outdoors with no agenda', done: true },
+          { id: 'p5', label: 'Try a new recipe, spot, or experience', done: false },
+          { id: 'p6', label: 'Laugh or watch something uplifting', done: false }
+        ],
+        love: [
+          { id: 'l1', label: 'Unplugged meal or quality time together', done: true },
+          { id: 'l2', label: 'Reach out to a friend or family member', done: true },
+          { id: 'l3', label: 'Express genuine appreciation to someone', done: true },
+          { id: 'l4', label: 'Practice active, distraction-free listening', done: false },
+          { id: 'l5', label: 'Plan an upcoming hangout or date', done: true },
+          { id: 'l6', label: 'Contribute to your community or team', done: false }
+        ]
+      },
+      reflections: [
+        {
+          id: 'ref-1',
+          pillar: 'work',
+          type: 'FLOW STATE',
+          impact: 5,
+          text: 'Sketching out new project ideas with ambient music locked me into 2 hours of effortless focus.',
+          timestamp: 'TODAY // 09:42'
+        },
+        {
+          id: 'ref-2',
+          pillar: 'love',
+          type: 'ENERGY BOOST',
+          impact: 5,
+          text: 'Morning coffee catch-up without phones on the table — immediate mood and grounding lift.',
+          timestamp: 'TODAY // 08:15'
+        },
+        {
+          id: 'ref-3',
+          pillar: 'play',
+          type: 'NEW EXPERIMENT',
+          impact: 4,
+          text: 'Signed up for an introductory pottery session purely for curiosity, with zero pressure to be good at it.',
+          timestamp: 'YESTERDAY // 19:20'
+        }
+      ]
+    };
+
+    let appState = loadState();
+    recalculateAllScores();
+
+    // =========================================================================
+    // 2. PERSISTENCE & SCORE CALCULATION
+    // =========================================================================
+    function recalculatePillarScore(pillar) {
+      const list = appState.actions[pillar] || [];
+      const bonus = (appState.bonusScores && appState.bonusScores[pillar]) || 0;
+      if (list.length === 0) {
+        appState.scores[pillar] = clamp(bonus);
+        return;
+      }
+      const completedCount = list.filter(a => a.done).length;
+      const basePct = (completedCount / list.length) * 100;
+      appState.scores[pillar] = clamp(basePct + bonus);
+    }
+
+    function recalculateAllScores() {
+      Object.keys(PILLAR_META).forEach(pillar => recalculatePillarScore(pillar));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          scores: { ...DEFAULT_STATE.scores, ...(parsed.scores || {}) },
+          bonusScores: { ...DEFAULT_STATE.bonusScores, ...(parsed.bonusScores || {}) },
+          actions: { ...DEFAULT_STATE.actions, ...(parsed.actions || {}) },
+          reflections: Array.isArray(parsed.reflections) ? parsed.reflections : DEFAULT_STATE.reflections
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Storage save skipped:', e);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('hud-toast');
+      const msgEl = document.getElementById('hud-toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getStatusBadge(score) {
+      if (score >= 80) return { label: 'THRIVING', classes: 'text-blue-300 bg-blue-500/15 border-blue-400/40' };
+      if (score >= 60) return { label: 'STEADY', classes: 'text-purple-300 bg-purple-500/15 border-purple-400/40' };
+      if (score >= 40) return { label: 'GROWING', classes: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/40' };
+      return { label: 'NEEDS CARE', classes: 'text-rose-300 bg-rose-500/20 border-rose-500/50' };
+    }
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, Math.round(val)));
+    }
+
+    // =========================================================================
+    // 3. LIVE CLOCK & HEADER SUMMARY
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+      const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) {
+        clockEl.textContent = `${dateStr} // ${timeStr}`;
+      }
+    }
+
+    function updateHeaderAndRadar() {
+      const { health, work, play, love } = appState.scores;
+      const values = [health, work, play, love];
+      const avg = Math.round(values.reduce((a, b) => a + b, 0) / 4);
+
+      // Calculate Balance / Symmetry (100 minus standard deviation penalty)
+      const variance = values.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / 4;
+      const stdDev = Math.sqrt(variance);
+      const symmetry = clamp(100 - stdDev * 1.8);
+
+      document.getElementById('overall-score').textContent = avg;
+      document.getElementById('symmetry-score').textContent = `BALANCE: ${symmetry}%`;
+      document.getElementById('vector-coords').textContent = `[H:${health}% | W:${work}% | P:${play}% | L:${love}%]`;
+
+      const harmonicEl = document.getElementById('harmonic-badge');
+      const diagEl = document.getElementById('balance-diagnostic');
+      if (symmetry >= 82 && avg >= 70) {
+        harmonicEl.textContent = 'IN HARMONY';
+        harmonicEl.className = 'font-mono text-xs font-bold text-blue-400';
+        diagEl.textContent = 'BALANCE: THRIVING ACROSS AREAS';
+      } else if (symmetry >= 65) {
+        harmonicEl.textContent = 'WELL BALANCED';
+        harmonicEl.className = 'font-mono text-xs font-bold text-purple-400';
+        diagEl.textContent = 'BALANCE: STEADY';
+      } else {
+        harmonicEl.textContent = 'UNEVEN';
+        harmonicEl.className = 'font-mono text-xs font-bold text-rose-400';
+        diagEl.textContent = 'BALANCE: NEEDS ATTENTION';
+      }
+
+      // Dynamic Insight Summary
+      const entries = Object.entries(appState.scores);
+      entries.sort((a, b) => a[1] - b[1]);
+      const [lowestKey, lowestVal] = entries[0];
+      const [highestKey, highestVal] = entries[entries.length - 1];
+      const advisoryEl = document.getElementById('advisory-text');
+
+      if (highestVal - lowestVal >= 28) {
+        advisoryEl.innerHTML = `&gt; <span class="text-rose-400">FOCUS TIP:</span> ${highestKey.toUpperCase()} (${highestVal}%) is ahead of ${lowestKey.toUpperCase()} (${lowestVal}%). Try checking off one small activity in <span class="text-purple-300">${lowestKey.toUpperCase()}</span>.`;
+      } else if (avg >= 80) {
+        advisoryEl.innerHTML = `&gt; <span class="text-blue-400">GREAT MOMENTUM:</span> All four areas of your life are well-supported and aligned.`;
+      } else {
+        advisoryEl.innerHTML = `&gt; <span class="text-purple-300">INSIGHT:</span> Your lowest area right now is ${lowestKey.toUpperCase()} (${lowestVal}%). Completing a couple of checklist items there will lift your overall balance.`;
+      }
+
+      // Update SVG Radar Polygon & Nodes
+      const cx = 180, cy = 180, maxR = 120;
+      const rH = (health / 100) * maxR;
+      const rW = (work / 100) * maxR;
+      const rP = (play / 100) * maxR;
+      const rL = (love / 100) * maxR;
+
+      const pHealth = `${cx},${(cy - rH).toFixed(1)}`;
+      const pWork   = `${(cx + rW).toFixed(1)},${cy}`;
+      const pPlay   = `${cx},${(cy + rP).toFixed(1)}`;
+      const pLove   = `${(cx - rL).toFixed(1)},${cy}`;
+
+      document.getElementById('radar-polygon').setAttribute('points', `${pHealth} ${pWork} ${pPlay} ${pLove}`);
+
+      document.getElementById('node-health').setAttribute('cy', (cy - rH).toFixed(1));
+      document.getElementById('node-work').setAttribute('cx', (cx + rW).toFixed(1));
+      document.getElementById('node-play').setAttribute('cy', (cy + rP).toFixed(1));
+      document.getElementById('node-love').setAttribute('cx', (cx - rL).toFixed(1));
+
+      document.getElementById('radar-val-health').textContent = `${health}%`;
+      document.getElementById('radar-val-work').textContent = `${work}%`;
+      document.getElementById('radar-val-play').textContent = `${play}%`;
+      document.getElementById('radar-val-love').textContent = `${love}%`;
+
+      // Highlight active preset button
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const isMatch = btn.dataset.preset === appState.activePreset;
+        btn.className = isMatch
+          ? 'preset-btn px-2.5 py-1.5 rounded-md font-mono text-xs transition bg-purple-500/20 text-purple-300 border border-purple-400/40'
+          : 'preset-btn px-2.5 py-1.5 rounded-md font-mono text-xs transition text-zinc-400 hover:text-zinc-200 border border-transparent';
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDER CORE PILLAR CARDS WITH EXPANDED CHECKLISTS
+    // =========================================================================
+    function renderPillars() {
+      const grid = document.getElementById('pillars-grid');
+      const radius = 32;
+      const circumference = 2 * Math.PI * radius;
+
+      grid.innerHTML = Object.keys(PILLAR_META).map(key => {
+        const meta = PILLAR_META[key];
+        const score = appState.scores[key];
+        const status = getStatusBadge(score);
+        const offset = circumference - (score / 100) * circumference;
+        const actions = appState.actions[key] || [];
+        const completedCount = actions.filter(a => a.done).length;
+        const perItemPct = actions.length > 0 ? Math.round(100 / actions.length) : 0;
+
+        const actionsHtml = actions.map(act => `
+          <div class="group flex items-center justify-between gap-2 bg-[#0c0c12]/85 hover:bg-[#161620] border ${act.done ? 'border-purple-500/25' : 'border-zinc-800/90'} rounded-lg px-2.5 py-2 transition">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+              <input
+                type="checkbox"
+                ${act.done ? 'checked' : ''}
+                onchange="toggleAction('${key}', '${act.id}')"
+                style="accent-color: ${meta.color};"
+                class="w-4 h-4 rounded cursor-pointer shrink-0"
+              />
+              <span class="text-xs leading-snug ${act.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">
+                ${escapeHtml(act.label)}
+              </span>
+            </label>
+            <button
+              onclick="deleteAction('${key}', '${act.id}')"
+              title="Remove activity"
+              class="opacity-40 group-hover:opacity-100 text-zinc-400 hover:text-rose-400 transition px-1 text-xs font-mono shrink-0"
+            >&times;</button>
+          </div>
+        `).join('');
+
+        return `
+          <article class="hud-panel hud-bracket rounded-xl p-4 flex flex-col justify-between space-y-4">
+            <!-- Card Header & Compact Gauge Summary -->
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg ${meta.tailwindBg} ${meta.tailwindBorder} border flex items-center justify-center ${meta.tailwindText}">
+                    ${meta.icon}
+                  </div>
+                  <div>
+                    <h3 class="font-orbitron text-sm font-bold tracking-wider text-zinc-100">${meta.name}</h3>
+                    <p class="font-mono text-[10px] text-zinc-400">${meta.subtitle}</p>
+                  </div>
+                </div>
+                <span id="badge-${key}" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold border ${status.classes}">
+                  ${status.label}
+                </span>
+              </div>
+
+              <!-- Compact Progress Summary Strip (Replaces Slider) -->
+              <div class="mt-3.5 flex items-center gap-3.5 bg-[#0c0c12]/80 border border-zinc-800/80 rounded-xl p-2.5">
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 76 76">
+                    <circle
+                      cx="38" cy="38" r="${radius}"
+                      fill="none"
+                      stroke="rgba(39, 39, 42, 0.85)"
+                      stroke-width="5.5"
+                    />
+                    <circle
+                      id="ring-${key}"
+                      class="gauge-progress"
+                      cx="38" cy="38" r="${radius}"
+                      fill="none"
+                      stroke="${meta.color}"
+                      stroke-width="5.5"
+                      stroke-linecap="round"
+                      stroke-dasharray="${circumference}"
+                      stroke-dashoffset="${offset}"
+                      style="filter: drop-shadow(0 0 6px ${meta.color}77);"
+                    />
+                  </svg>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="score-text-${key}" class="font-orbitron text-sm font-bold text-zinc-100">${score}%</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex items-center justify-between font-mono text-[11px]">
+                    <span class="text-zinc-300 font-semibold">${completedCount} of ${actions.length} Completed</span>
+                    <span style="color: ${meta.color}">~${perItemPct}% ea</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                    <div
+                      class="h-full rounded-full transition-all duration-300"
+                      style="width: ${score}%; background-color: ${meta.color}; box-shadow: 0 0 8px ${meta.color};"
+                    ></div>
+                  </div>
+                  <div class="flex items-center justify-between pt-0.5">
+                    <span class="font-mono text-[10px] text-zinc-500">Activity Checklist</span>
+                    <button
+                      onclick="toggleAllInPillar('${key}')"
+                      class="font-mono text-[10px] text-zinc-400 hover:text-purple-300 underline underline-offset-2 transition"
+                    >
+                      ${completedCount === actions.length && actions.length > 0 ? 'Uncheck all' : 'Check all'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Larger Activity Checklist -->
+            <div class="flex-1 flex flex-col justify-between space-y-2.5">
+              <div class="space-y-1.5 max-h-[250px] overflow-y-auto pr-0.5">
+                ${actionsHtml}
+              </div>
+
+              <!-- Quick-Add Custom Activity Input -->
+              <form onsubmit="addCustomAction(event, '${key}')" class="flex gap-1.5 pt-1">
+                <input
+                  id="new-action-${key}"
+                  type="text"
+                  maxlength="60"
+                  placeholder="+ Add ${meta.name.toLowerCase()} activity..."
+                  class="flex-1 bg-[#0c0c12] border border-zinc-800 focus:border-purple-400/60 rounded-md px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  class="px-2.5 py-1.5 rounded-md bg-[#14141c] hover:bg-purple-500/20 border border-zinc-700 hover:border-purple-400/50 text-purple-300 font-mono text-xs transition"
+                  title="Add activity to checklist"
+                >+</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. CHECKLIST INTERACTIONS & PRESETS
+    // =========================================================================
+    function toggleAction(pillar, actionId) {
+      const list = appState.actions[pillar] || [];
+      const item = list.find(a => a.id === actionId);
+      if (!item) return;
+
+      item.done = !item.done;
+      appState.activePreset = 'custom';
+      recalculatePillarScore(pillar);
+
+      renderPillars();
+      updateHeaderAndRadar();
+      saveState();
+      showToast(`${PILLAR_META[pillar].name}: ${appState.scores[pillar]}%`);
+    }
+
+    function toggleAllInPillar(pillar) {
+      const list = appState.actions[pillar] || [];
+      if (list.length === 0) return;
+      const allDone = list.every(a => a.done);
+      list.forEach(a => { a.done = !allDone; });
+      appState.activePreset = 'custom';
+      recalculatePillarScore(pillar);
+
+      renderPillars();
+      updateHeaderAndRadar();
+      saveState();
+      showToast(`${PILLAR_META[pillar].name}: ${!allDone ? 'All activities checked' : 'Checklist cleared'}`);
+    }
+
+    function addCustomAction(event, pillar) {
+      event.preventDefault();
+      const input = document.getElementById(`new-action-${pillar}`);
+      const label = input.value.trim();
+      if (!label) return;
+
+      appState.actions[pillar].push({
+        id: `${pillar}-${Date.now()}`,
+        label,
+        done: false
+      });
+
+      input.value = '';
+      recalculatePillarScore(pillar);
+      renderPillars();
+      updateHeaderAndRadar();
+      saveState();
+      showToast(`Added to ${PILLAR_META[pillar].name} checklist`);
+    }
+
+    function deleteAction(pillar, actionId) {
+      appState.actions[pillar] = appState.actions[pillar].filter(a => a.id !== actionId);
+      recalculatePillarScore(pillar);
+      renderPillars();
+      updateHeaderAndRadar();
+      saveState();
+    }
+
+    function applyPreset(presetName) {
+      const preset = PRESETS[presetName];
+      if (!preset) return;
+
+      Object.keys(PILLAR_META).forEach(pillar => {
+        const pattern = preset[pillar] || [];
+        const list = appState.actions[pillar] || [];
+        list.forEach((item, idx) => {
+          item.done = idx < pattern.length ? pattern[idx] : false;
+        });
+        appState.bonusScores[pillar] = 0;
+      });
+
+      appState.activePreset = presetName;
+      recalculateAllScores();
+      renderPillars();
+      updateHeaderAndRadar();
+      saveState();
+      const labelMap = { baseline: 'Balanced', sprint: 'Deep Work', recovery: 'Recharge' };
+      showToast(`Applied ${labelMap[presetName] || presetName} focus`);
+    }
+
+    function quickCheckIn() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const { health, work, play, love } = appState.scores;
+      const avg = Math.round((health + work + play + love) / 4);
+
+      appState.reflections.unshift({
+        id: `checkin-${Date.now()}`,
+        pillar: 'work',
+        type: 'CHECK-IN SNAPSHOT',
+        impact: 0,
+        text: `Life Balance Check-In saved at ${avg}% overall [Health: ${health}% | Work: ${work}% | Play: ${play}% | Love: ${love}%].`,
+        timestamp: `TODAY // ${timeStr}`
+      });
+
+      renderReflections();
+      saveState();
+      showToast('Check-in saved to journal');
+    }
+
+    // =========================================================================
+    // 6. GOOD TIME JOURNAL / REFLECTION FEED
+    // =========================================================================
+    function renderReflections() {
+      const feed = document.getElementById('reflection-feed');
+      const filtered = appState.feedFilter === 'all'
+        ? appState.reflections
+        : appState.reflections.filter(r => r.pillar === appState.feedFilter);
+
+      // Update filter button styling
+      document.querySelectorAll('.feed-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === appState.feedFilter;
+        btn.className = active
+          ? 'feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] bg-purple-500/20 text-purple-300 border border-purple-400/40'
+          : 'feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-zinc-200 border border-transparent';
+      });
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `
+          <div class="border border-dashed border-zinc-800 rounded-lg p-6 text-center font-mono text-xs text-zinc-500">
+            NO JOURNAL ENTRIES HERE YET. ADD ONE ABOVE TO TRACK YOUR ENERGY.
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(item => {
+        const meta = PILLAR_META[item.pillar] || PILLAR_META.work;
+        const impactSign = item.impact > 0 ? `+${item.impact}%` : item.impact < 0 ? `${item.impact}%` : 'NOTE';
+        const impactColor = item.impact > 0 ? 'text-blue-400' : item.impact < 0 ? 'text-rose-400' : 'text-purple-400';
+
+        return `
+          <div class="bg-[#0c0c12]/85 border border-zinc-800/90 hover:border-purple-500/35 rounded-lg p-3 transition group">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${meta.tailwindBg} ${meta.tailwindText} ${meta.tailwindBorder}">
+                  ${meta.name}
+                </span>
+                <span class="font-mono text-[10px] text-zinc-400">${escapeHtml(item.type)}</span>
+                <span class="font-mono text-[10px] font-bold ${impactColor}">[${impactSign}]</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] text-zinc-500">${escapeHtml(item.timestamp)}</span>
+                <button
+                  onclick="deleteReflection('${item.id}')"
+                  title="Delete entry"
+                  class="opacity-40 group-hover:opacity-100 text-zinc-400 hover:text-rose-400 font-mono text-xs transition"
+                >&times;</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+              ${escapeHtml(item.text)}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addReflection(event) {
+      event.preventDefault();
+      const pillar = document.getElementById('reflection-pillar').value;
+      const type = document.getElementById('reflection-type').value;
+      const impact = Number(document.getElementById('reflection-impact').value);
+      const input = document.getElementById('reflection-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+      appState.reflections.unshift({
+        id: `ref-${Date.now()}`,
+        pillar,
+        type,
+        impact,
+        text,
+        timestamp: `TODAY // ${timeStr}`
+      });
+
+      if (impact !== 0) {
+        appState.bonusScores[pillar] = clamp((appState.bonusScores[pillar] || 0) + impact, -30, 30);
+        recalculatePillarScore(pillar);
+        appState.activePreset = 'custom';
+        renderPillars();
+        updateHeaderAndRadar();
+      }
+
+      input.value = '';
+      renderReflections();
+      saveState();
+      showToast(`Added entry to ${PILLAR_META[pillar].name}`);
+    }
+
+    function deleteReflection(id) {
+      appState.reflections = appState.reflections.filter(r => r.id !== id);
+      renderReflections();
+      saveState();
+    }
+
+    function setFeedFilter(filter) {
+      appState.feedFilter = filter;
+      renderReflections();
+      saveState();
+    }
+
+    function clearReflections() {
+      appState.reflections = [];
+      renderReflections();
+      saveState();
+      showToast('Journal entries cleared');
+    }
+
+    function resetAllData() {
+      appState = structuredClone(DEFAULT_STATE);
+      recalculateAllScores();
+      renderPillars();
+      updateHeaderAndRadar();
+      renderReflections();
+      saveState();
+      showToast('Dashboard reset to defaults');
+    }
+
+    function cyclePrompt() {
+      appState.promptIndex = (appState.promptIndex + 1) % ODYSSEY_PROMPTS.length;
+      document.getElementById('odyssey-prompt').textContent = ODYSSEY_PROMPTS[appState.promptIndex];
+      saveState();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      document.getElementById('odyssey-prompt').textContent = ODYSSEY_PROMPTS[appState.promptIndex % ODYSSEY_PROMPTS.length];
+      renderPillars();
+      updateHeaderAndRadar();
+      renderReflections();
+    });
+  </script>
+</body>
+</html>
