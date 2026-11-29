@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Design Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani, JetBrains Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            void: '#0a0a0e',
+            panel: '#111117',
+            cyberBlue: '#3b82f6',
+            cyberPurple: '#a855f7',
+            cyberRed: '#ff2a5f',
+            cyberMagenta: '#d946ef',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Obsidian-Charcoal Base & Dynamic Theme Variables */
+    :root {
+      --bg-orb-1: rgba(168, 85, 247, 0.22);
+      --bg-orb-2: rgba(255, 42, 95, 0.16);
+      --bg-orb-3: rgba(59, 130, 246, 0.14);
+      --grid-line-x: rgba(168, 85, 247, 0.055);
+      --grid-line-y: rgba(255, 42, 95, 0.04);
+      --scan-glow: rgba(168, 85, 247, 0.12);
+      --sun-scale: 0.84;
+      --sun-core: #fef08a;
+      --sun-mid: #facc15;
+      --sun-edge: #ea580c;
+      --sun-corona: rgba(250, 204, 21, 0.34);
+      --sun-aura: rgba(234, 88, 12, 0.16);
+    }
+
+    body[data-theme="overview"] {
+      --bg-orb-1: rgba(59, 130, 246, 0.24);
+      --bg-orb-2: rgba(139, 92, 246, 0.18);
+      --bg-orb-3: rgba(232, 121, 249, 0.15);
+      --grid-line-x: rgba(59, 130, 246, 0.065);
+      --grid-line-y: rgba(168, 85, 247, 0.045);
+      --scan-glow: rgba(59, 130, 246, 0.14);
+      --sun-scale: 1.04;
+      --sun-core: #fed7aa;
+      --sun-mid: #f97316;
+      --sun-edge: #dc2626;
+      --sun-corona: rgba(249, 115, 22, 0.36);
+      --sun-aura: rgba(220, 38, 38, 0.2);
+    }
+
+    body[data-theme="audio"] {
+      --bg-orb-1: rgba(220, 38, 38, 0.28);
+      --bg-orb-2: rgba(249, 115, 22, 0.24);
+      --bg-orb-3: rgba(185, 28, 28, 0.20);
+      --grid-line-x: rgba(239, 68, 68, 0.065);
+      --grid-line-y: rgba(249, 115, 22, 0.055);
+      --scan-glow: rgba(234, 88, 12, 0.16);
+      --sun-scale: 1.26;
+      --sun-core: #fda4af;
+      --sun-mid: #ea3815;
+      --sun-edge: #991b1b;
+      --sun-corona: rgba(234, 56, 21, 0.42);
+      --sun-aura: rgba(153, 27, 27, 0.24);
+    }
+
+    body {
+      background-color: #09090d;
+      color: #e4e4e7;
+      overflow-x: hidden;
+    }
+
+    /* Register custom properties so radial-gradient colors & scale interpolate smoothly over 5s */
+    @property --sun-scale {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0.84;
+    }
+    @property --sun-core {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #fef08a;
+    }
+    @property --sun-mid {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #facc15;
+    }
+    @property --sun-edge {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #ea580c;
+    }
+    @property --sun-corona {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: rgba(250, 204, 21, 0.34);
+    }
+    @property --sun-aura {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: rgba(234, 88, 12, 0.16);
+    }
+
+    /* Parallax Ambient Sun on the Right Side */
+    #ambient-sun-parallax {
+      position: absolute;
+      right: -6vw;
+      top: 16vh;
+      width: clamp(230px, 28vw, 390px);
+      height: clamp(230px, 28vw, 390px);
+      transform: translate3d(0, var(--sun-parallax-y, 0px), 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    #ambient-sun-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      position: relative;
+      overflow: hidden;
+      transform: scale(var(--sun-scale));
+      transform-origin: center center;
+      background: radial-gradient(
+        circle at 42% 42%,
+        var(--sun-core) 0%,
+        var(--sun-mid) 34%,
+        var(--sun-edge) 66%,
+        transparent 88%
+      );
+      box-shadow:
+        0 0 95px 36px var(--sun-corona),
+        0 0 210px 85px var(--sun-aura);
+      opacity: 0.68;
+      filter: blur(18px);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 34%, rgba(0, 0, 0, 0.45) 62%, transparent 86%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 34%, rgba(0, 0, 0, 0.45) 62%, transparent 86%);
+      transition:
+        --sun-scale 5s cubic-bezier(0.22, 1, 0.36, 1),
+        --sun-core 5s ease,
+        --sun-mid 5s ease,
+        --sun-edge 5s ease,
+        --sun-corona 5s ease,
+        --sun-aura 5s ease;
+    }
+
+    #ambient-sun-noise {
+      position: absolute;
+      inset: -20%;
+      width: 140%;
+      height: 140%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 220, 150, 0.7) 45%, rgba(0, 0, 0, 0.85) 85%);
+      filter: url(#sun-surface-noise);
+      mix-blend-mode: soft-light;
+      opacity: 0.92;
+      animation: driftSunNoise 22s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    #ambient-sun-granules {
+      position: absolute;
+      inset: -25%;
+      width: 150%;
+      height: 150%;
+      border-radius: 9999px;
+      filter: url(#sun-granule-noise);
+      mix-blend-mode: color-dodge;
+      opacity: 0.55;
+      animation: driftSunGranules 28s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes driftSunNoise {
+      0%   { transform: translate3d(-4%, -3%, 0) rotate(-6deg) scale(1.06); }
+      50%  { transform: translate3d(3%, 2%, 0) rotate(5deg) scale(1.11); }
+      100% { transform: translate3d(-2%, 4%, 0) rotate(-4deg) scale(1.05); }
+    }
+
+    @keyframes driftSunGranules {
+      0%   { transform: translate3d(-3%, -2%, 0) rotate(-8deg) scale(1.08); }
+      50%  { transform: translate3d(2%, 3%, 0) rotate(4deg) scale(1.13); }
+      100% { transform: translate3d(4%, -2%, 0) rotate(10deg) scale(1.07); }
+    }
+
+    #ambient-sun-halo {
+      position: absolute;
+      inset: -52%;
+      border-radius: 9999px;
+      transform: scale(var(--sun-scale));
+      background: radial-gradient(
+        circle,
+        var(--sun-corona) 0%,
+        var(--sun-aura) 46%,
+        transparent 74%
+      );
+      filter: blur(46px);
+      pointer-events: none;
+      transition:
+        --sun-scale 5s cubic-bezier(0.22, 1, 0.36, 1),
+        --sun-corona 5s ease,
+        --sun-aura 5s ease;
+    }
+
+    /* Fixed Multi-Layered Moving Ambient Background */
+    #ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0d0d14 0%, #07070a 100%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      will-change: transform, background-color;
+      transition: background-color 2s cubic-bezier(0.22, 1, 0.36, 1), opacity 2s ease;
+    }
+
+    .ambient-orb-1 {
+      width: 44vw;
+      height: 44vw;
+      min-width: 340px;
+      min-height: 340px;
+      top: -10%;
+      left: -6%;
+      background-color: var(--bg-orb-1);
+      animation: driftOrbOne 22s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb-2 {
+      width: 40vw;
+      height: 40vw;
+      min-width: 300px;
+      min-height: 300px;
+      bottom: -12%;
+      right: -6%;
+      background-color: var(--bg-orb-2);
+      animation: driftOrbTwo 27s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb-3 {
+      width: 34vw;
+      height: 34vw;
+      min-width: 260px;
+      min-height: 260px;
+      top: 38%;
+      left: 36%;
+      background-color: var(--bg-orb-3);
+      animation: driftOrbThree 19s ease-in-out infinite alternate;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(var(--grid-line-x) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line-y) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.85) 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.85) 20%, transparent 80%);
+      animation: panGrid 28s linear infinite;
+      transition: background-image 2s ease;
+    }
+
+    .ambient-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 30%, var(--scan-glow) 50%, transparent 70%);
+      background-size: 220% 220%;
+      animation: sweepSheen 16s ease-in-out infinite alternate;
+      transition: background 2s ease;
+    }
+
+    @keyframes driftOrbOne {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(14vw, 12vh, 0) scale(1.12); }
+      100% { transform: translate3d(6vw, 24vh, 0) scale(0.95); }
+    }
+
+    @keyframes driftOrbTwo {
+      0%   { transform: translate3d(0, 0, 0) scale(1.05); }
+      50%  { transform: translate3d(-16vw, -10vh, 0) scale(0.92); }
+      100% { transform: translate3d(-8vw, -22vh, 0) scale(1.14); }
+    }
+
+    @keyframes driftOrbThree {
+      0%   { transform: translate3d(-6vw, 4vh, 0) scale(0.9); }
+      50%  { transform: translate3d(10vw, -12vh, 0) scale(1.15); }
+      100% { transform: translate3d(-12vw, -6vh, 0) scale(1); }
+    }
+
+    @keyframes panGrid {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(40px, 40px, 0); }
+    }
+
+    @keyframes sweepSheen {
+      0%   { background-position: 0% 20%; }
+      100% { background-position: 100% 80%; }
+    }
+
+    /* Sci-Fi Carbon-Obsidian Glassmorphism Card with Corner Reticles */
+    .hud-panel {
+      background: linear-gradient(145deg, rgba(20, 20, 28, 0.88) 0%, rgba(11, 11, 16, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(139, 92, 246, 0.04);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-panel:hover {
+      border-color: rgba(168, 85, 247, 0.42);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.75), inset 0 0 26px rgba(59, 130, 246, 0.07);
+    }
+
+    /* Subtle HUD Corner Brackets (Purple & Blue Dual-Tone) */
+    .hud-bracket::before,
+    .hud-bracket::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .hud-bracket::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid rgba(168, 85, 247, 0.75);
+      border-left: 2px solid rgba(168, 85, 247, 0.75);
+      border-top-left-radius: 0.75rem;
+    }
+    .hud-bracket::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid rgba(59, 130, 246, 0.75);
+      border-right: 2px solid rgba(59, 130, 246, 0.75);
+      border-bottom-right-radius: 0.75rem;
+    }
+
+    /* Custom Scrollbar for Feed & Checklists */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 10, 14, 0.9);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.32);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 42, 95, 0.55);
+    }
+
+    /* SVG Gauge Ring Smooth Transition */
+    .gauge-progress {
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    /* Smooth 1-Second Eased Tilted 45° Black Hole Progress Bar */
+    .black-hole-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 16px;
+      user-select: none;
+    }
+
+    .black-hole-track.is-disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .black-hole-rail {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(39, 39, 42, 0.95);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .black-hole-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--seek-pct, 0%);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.85), rgba(249, 115, 22, 0.85));
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
+    }
+
+    .black-hole-thumb {
+      position: absolute;
+      top: 50%;
+      left: var(--seek-pct, 0%);
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 50%, #020204 0%, #030306 54%, #fb923c 72%, #a855f7 88%, transparent 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.9);
+      box-shadow:
+        0 0 0 1.5px rgba(168, 85, 247, 0.65),
+        -5px 0 3px -2px rgba(251, 146, 60, 0.95),
+        5px 0 3px -2px rgba(232, 121, 249, 0.95),
+        0 0 10px 2px rgba(249, 115, 22, 0.55);
+      transform: translate(-50%, -50%) rotate(45deg);
+      transition:
+        left 1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+      pointer-events: none;
+      will-change: left, transform;
+      z-index: 2;
+    }
+
+    .black-hole-track.is-dragging .black-hole-fill,
+    .black-hole-track.is-dragging .black-hole-thumb {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .black-hole-track:not(.is-disabled):hover .black-hole-thumb,
+    .black-hole-track.is-dragging .black-hole-thumb {
+      transform: translate(-50%, -50%) rotate(45deg) scale(1.22);
+      box-shadow:
+        0 0 0 2px rgba(192, 132, 252, 0.85),
+        -7px 0 4px -2px rgba(253, 186, 116, 1),
+        7px 0 4px -2px rgba(244, 114, 182, 1),
+        0 0 14px 3px rgba(249, 115, 22, 0.8);
+    }
+
+    /* Larger Accretion Disk on the Studio Scrubber */
+    .black-hole-track-studio {
+      height: 20px;
+    }
+
+    .black-hole-track-studio .black-hole-rail {
+      height: 6px;
+    }
+
+    .black-hole-track-studio .black-hole-thumb {
+      width: 16px;
+      height: 16px;
+      box-shadow:
+        0 0 0 1.5px rgba(168, 85, 247, 0.75),
+        -7px 0 3.5px -2px rgba(251, 146, 60, 0.98),
+        7px 0 3.5px -2px rgba(232, 121, 249, 0.98),
+        0 0 12px 2.5px rgba(249, 115, 22, 0.65);
+    }
+
+    input[type="range"].black-hole-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    input[type="range"].black-hole-slider:disabled {
+      cursor: default;
+    }
+
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2.6s infinite ease-in-out;
+    }
+
+    @keyframes spinClockwiseSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCounterRapid {
+      0%   { transform: rotate(0deg) scale(1); }
+      45%  { transform: rotate(-390deg) scale(1.12); }
+      100% { transform: rotate(-720deg) scale(1); }
+    }
+
+    .brand-icon-spin {
+      animation: spinClockwiseSlow 24s linear infinite;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .brand-icon-spin.rapid-ccw {
+      animation: spinCounterRapid 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Smooth Page Switch Fade Transition */
+    .page-view {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .page-view.page-fading-out {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body data-theme="dashboard" class="min-h-screen font-sans antialiased selection:bg-purple-500/30 selection:text-purple-200">
+
+  <!-- Animated Multi-Layer Background (Shifts Color Palette by Page) -->
+  <div id="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+    <!-- SVG Fractal Noise Filter for Organic Solar Surface Brightness -->
+    <svg class="hidden" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter id="sun-surface-noise" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="5" seed="14" result="turbulence" />
+          <feComponentTransfer in="turbulence" result="highContrast">
+            <feFuncR type="linear" slope="2.8" intercept="-0.75" />
+            <feFuncG type="linear" slope="2.6" intercept="-0.70" />
+            <feFuncB type="linear" slope="2.2" intercept="-0.65" />
+            <feFuncA type="table" tableValues="1 1" />
+          </feComponentTransfer>
+          <feGaussianBlur in="highContrast" stdDeviation="1.4" />
+        </filter>
+        <filter id="sun-granule-noise" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+          <feTurbulence type="turbulence" baseFrequency="0.285" numOctaves="3" seed="42" result="cells" />
+          <feColorMatrix type="matrix" values="
+            1.8 0   0   0 -0.35
+            0   1.4 0   0 -0.30
+            0   0   0.6 0 -0.25
+            0   0   0   0 1" in="cells" />
+        </filter>
+      </defs>
+    </svg>
+    <!-- Right-Side Parallax Sun -->
+    <div id="ambient-sun-parallax">
+      <div id="ambient-sun-halo"></div>
+      <div id="ambient-sun-body">
+        <div id="ambient-sun-noise"></div>
+        <div id="ambient-sun-granules"></div>
+      </div>
+    </div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-sweep"></div>
+    <canvas id="ambient-particles" class="absolute inset-0 w-full h-full opacity-75"></canvas>
+  </div>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="hud-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-[#111117]/95 border border-purple-500/50 text-purple-200 px-4 py-2.5 rounded-lg shadow-[0_0_24px_rgba(168,85,247,0.3)] font-mono text-xs flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+      <span id="hud-toast-msg">Dashboard updated</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- 1. TOP DASHBOARD HEADER -->
+    <header class="hud-panel hud-bracket rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand & Live Status -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-purple-500/15 via-blue-500/10 to-rose-500/15 border border-purple-400/40 flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(168,85,247,0.25)]">
+            <svg id="brand-compass-icon" class="w-6 h-6 text-purple-400 brand-icon-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12 2 22 12 12 22 2 12 12 2" />
+              <circle cx="12" cy="12" r="3" stroke="#ff2a5f" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" stroke="#3b82f6" />
+              <line x1="18" y1="12" x2="22" y2="12" stroke="#3b82f6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-orbitron text-lg sm:text-xl md:text-2xl font-bold tracking-wider text-zinc-100">
+                DESIGNING YOUR LIFE <span class="text-rose-500">//</span> DASHBOARD
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono bg-blue-500/15 text-blue-300 border border-blue-500/35">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                ACTIVE
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs font-mono text-zinc-400">
+              <span id="live-clock">--:--:--</span>
+              <span class="hidden sm:inline text-zinc-600">|</span>
+              <span>PERSONAL COMPASS</span>
+              <span class="hidden md:inline text-zinc-600">|</span>
+              <span id="balance-diagnostic" class="text-purple-300">BALANCE: STEADY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center/Right: Overall Score & Presets -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-zinc-800/90">
+          <!-- Overall Life Balance Score -->
+          <div class="flex items-center gap-3 bg-[#0c0c11]/90 border border-purple-500/25 rounded-lg px-3.5 py-2">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Life Score</div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="overall-score" class="font-orbitron text-2xl font-bold text-purple-300">76</span>
+                <span class="font-mono text-xs text-zinc-400">%</span>
+              </div>
+            </div>
+            <div class="h-8 w-[1px] bg-zinc-800"></div>
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Alignment</div>
+              <div id="harmonic-badge" class="font-mono text-xs font-bold text-blue-400">WELL BALANCED</div>
+            </div>
+          </div>
+
+          <!-- Saved Check-ins Counter -->
+          <div class="flex items-center gap-2 bg-[#0c0c11]/90 px-3.5 py-2.5 rounded-lg border border-zinc-800 font-mono text-xs">
+            <span class="text-zinc-400">SAVED CHECK-INS:</span>
+            <span id="checkin-count-badge" class="px-2 py-0.5 rounded bg-[#14141c] border border-purple-500/30 text-purple-200 font-bold">3</span>
+          </div>
+
+          <!-- Quick Check-in Button -->
+          <button onclick="quickCheckIn()" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-purple-600/25 via-blue-600/20 to-rose-600/25 hover:from-purple-600/35 hover:to-rose-600/35 border border-purple-400/50 text-zinc-100 font-mono text-xs font-medium tracking-wide transition shadow-[0_0_16px_rgba(168,85,247,0.2)] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            SAVE CHECK-IN
+          </button>
+        </div>
+      </div>
+
+      <!-- Page Navigation Bar -->
+      <nav aria-label="Dashboard Pages" class="mt-4 pt-3.5 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button
+            onclick="switchPage('dashboard')"
+            data-page="dashboard"
+            class="page-nav-btn px-3.5 py-2 rounded-lg font-mono text-xs font-semibold tracking-wider transition flex items-center gap-2 bg-purple-500/20 text-purple-200 border border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.18)]"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            DASHBOARD
+          </button>
+          <button
+            onclick="switchPage('overview')"
+            data-page="overview"
+            class="page-nav-btn px-3.5 py-2 rounded-lg font-mono text-xs font-semibold tracking-wider transition flex items-center gap-2 text-zinc-400 hover:text-zinc-200 border border-zinc-800/90 hover:border-purple-500/35 bg-[#0c0c12]/70"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+            OVERVIEW
+          </button>
+          <button
+            onclick="switchPage('audio')"
+            data-page="audio"
+            class="page-nav-btn px-3.5 py-2 rounded-lg font-mono text-xs font-semibold tracking-wider transition flex items-center gap-2 text-zinc-400 hover:text-zinc-200 border border-zinc-800/90 hover:border-purple-500/35 bg-[#0c0c12]/70"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            AUDIO STUDIO
+            <span id="nav-audio-count" class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-200 text-[10px]">0</span>
+          </button>
+        </div>
+
+        <!-- Persistent Mini Audio Deck (Stays mounted & playing across all page switches) -->
+        <div id="audio-deck" class="flex flex-wrap items-center gap-2.5 bg-[#0c0c12]/90 border border-purple-500/25 rounded-lg px-3 py-1.5 transition">
+          <input id="mp3-file-input" type="file" accept=".mp3,.mp4,audio/mpeg,audio/mp3,video/mp4,audio/mp4" multiple class="hidden" onchange="handleAudioUpload(event)" />
+          <audio id="bg-audio-player" preload="metadata"></audio>
+
+          <!-- Upload / Load MP3 or MP4 Button -->
+          <button
+            type="button"
+            onclick="document.getElementById('mp3-file-input').click()"
+            title="Load local MP3 or MP4 files (or drag & drop here)"
+            class="px-2.5 py-1 rounded bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 font-mono text-[11px] font-semibold flex items-center gap-1.5 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            LOAD AUDIO
+          </button>
+
+          <!-- Prev / Play-Pause / Next Controls -->
+          <div class="flex items-center gap-1">
+            <button
+              id="audio-prev-btn"
+              type="button"
+              onclick="prevTrack()"
+              disabled
+              title="Previous track"
+              class="p-1.5 rounded bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-35 disabled:pointer-events-none border border-zinc-800 text-zinc-300 transition"
+            >
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
+            </button>
+
+            <button
+              id="audio-play-btn"
+              type="button"
+              onclick="toggleAudioPlayback()"
+              disabled
+              title="Play / Pause"
+              class="px-2.5 py-1 rounded bg-blue-500/20 hover:bg-blue-500/30 disabled:opacity-35 disabled:pointer-events-none border border-blue-400/45 text-blue-200 font-mono text-[11px] font-bold flex items-center gap-1 transition"
+            >
+              <span id="audio-play-icon">PLAY</span>
+            </button>
+
+            <button
+              id="audio-next-btn"
+              type="button"
+              onclick="nextTrack()"
+              disabled
+              title="Next track"
+              class="p-1.5 rounded bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-35 disabled:pointer-events-none border border-zinc-800 text-zinc-300 transition"
+            >
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798L4.555 5.168z"/></svg>
+            </button>
+          </div>
+
+          <!-- Track Title & Progress Scrubber -->
+          <div class="flex items-center gap-2 min-w-[160px] sm:min-w-[210px]">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span id="audio-track-title" class="text-zinc-300 truncate max-w-[130px] sm:max-w-[155px]">NO AUDIO LOADED</span>
+                <span id="audio-time-display" class="text-zinc-500 shrink-0">00:00 / 00:00</span>
+              </div>
+              <div id="audio-seek-track" class="black-hole-track is-disabled mt-0.5" style="--seek-pct: 0%;">
+                <div class="black-hole-rail">
+                  <div class="black-hole-fill"></div>
+                </div>
+                <div class="black-hole-thumb" aria-hidden="true"></div>
+                <input
+                  id="audio-seek-bar"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  disabled
+                  oninput="seekAudio(this.value)"
+                  aria-label="Audio playback progress"
+                  class="black-hole-slider"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Loop Toggle & Volume -->
+          <div class="flex items-center gap-1.5 pl-1 border-l border-zinc-800">
+            <button
+              id="audio-loop-btn"
+              type="button"
+              onclick="toggleAudioLoop()"
+              title="Toggle Loop"
+              class="px-2 py-1 rounded font-mono text-[10px] border border-zinc-800 text-zinc-400 hover:text-purple-300 transition"
+            >
+              LOOP
+            </button>
+            <input
+              id="audio-volume-bar"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.75"
+              oninput="setAudioVolume(this.value)"
+              title="Volume"
+              style="accent-color: #ff2a5f;"
+              class="w-14 h-1 bg-zinc-800 rounded-lg cursor-pointer"
+            />
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- PAGE 1: MAIN DASHBOARD VIEW -->
+    <div id="page-dashboard" class="page-view space-y-6">
+      <!-- 2. FOUR CORE PILLARS GRID (HEALTH, WORK, PLAY, LOVE) -->
+      <section aria-label="Core Life Areas">
+        <div id="pillars-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <!-- Pillar cards rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- 3. PERSONAL COMPASS RADAR & GOOD TIME JOURNAL -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left Column (5 cols): Personal Compass Radar -->
+        <div class="lg:col-span-5 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-zinc-800/90 pb-3">
+              <div>
+                <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_8px_#3b82f6] animate-pulse"></span>
+                  PERSONAL COMPASS
+                </h2>
+              </div>
+              <span id="symmetry-score" class="px-2.5 py-1 rounded bg-[#0c0c12] border border-purple-500/30 font-mono text-xs text-purple-300 font-semibold">
+                BALANCE: 88%
+              </span>
+            </div>
+
+            <!-- Responsive Interactive SVG Radar Container -->
+            <div class="relative my-4 flex items-center justify-center">
+              <svg id="equilibrium-radar" viewBox="0 0 360 360" class="w-full max-w-[330px] h-auto overflow-visible select-none">
+                <defs>
+                  <linearGradient id="radarPolyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff2a5f" stop-opacity="0.34" />
+                    <stop offset="50%" stop-color="#a855f7" stop-opacity="0.30" />
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.32" />
+                  </linearGradient>
+                  <linearGradient id="radarStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff2a5f" />
+                    <stop offset="50%" stop-color="#a855f7" />
+                    <stop offset="100%" stop-color="#3b82f6" />
+                  </linearGradient>
+                  <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Concentric Diamond Reference Rings (25%, 50%, 75%, 100%) -->
+                <g stroke="rgba(168, 85, 247, 0.16)" stroke-width="1" fill="none">
+                  <polygon points="180,150 210,180 180,210 150,180" stroke-dasharray="2 3" />
+                  <polygon points="180,120 240,180 180,240 120,180" />
+                  <polygon points="180,90 270,180 180,270 90,180" stroke-dasharray="2 3" />
+                  <polygon points="180,60 300,180 180,300 60,180" stroke="rgba(59, 130, 246, 0.30)" />
+                </g>
+
+                <!-- Outer Reticle Circle -->
+                <circle cx="180" cy="180" r="128" fill="none" stroke="rgba(161, 161, 170, 0.16)" stroke-width="1" stroke-dasharray="4 6" />
+
+                <!-- Axis Crosshairs -->
+                <line x1="180" y1="48" x2="180" y2="312" stroke="rgba(168, 85, 247, 0.24)" stroke-width="1" />
+                <line x1="48" y1="180" x2="312" y2="180" stroke="rgba(59, 130, 246, 0.24)" stroke-width="1" />
+
+                <!-- Scale Labels -->
+                <g font-family="JetBrains Mono, monospace" font-size="8" fill="#71717a">
+                  <text x="184" y="152">25</text>
+                  <text x="184" y="122">50</text>
+                  <text x="184" y="92">75</text>
+                  <text x="184" y="62">100</text>
+                </g>
+
+                <!-- Dynamic User Data Polygon -->
+                <polygon
+                  id="radar-polygon"
+                  points="180,90 270,180 180,270 90,180"
+                  fill="url(#radarPolyGrad)"
+                  stroke="url(#radarStrokeGrad)"
+                  stroke-width="2.4"
+                  filter="url(#neonGlow)"
+                />
+
+                <!-- Dynamic Vertex Nodes -->
+                <circle id="node-health" cx="180" cy="90" r="5.5" fill="#ff2a5f" stroke="#0a0a0e" stroke-width="2" />
+                <circle id="node-work" cx="270" cy="180" r="5.5" fill="#3b82f6" stroke="#0a0a0e" stroke-width="2" />
+                <circle id="node-play" cx="180" cy="270" r="5.5" fill="#a855f7" stroke="#0a0a0e" stroke-width="2" />
+                <circle id="node-love" cx="90" cy="180" r="5.5" fill="#e879f9" stroke="#0a0a0e" stroke-width="2" />
+
+                <!-- Axis Labels & Live Percentage Readouts -->
+                <g font-family="Orbitron, sans-serif" font-weight="700" font-size="11" text-anchor="middle">
+                  <!-- TOP: HEALTH (Crimson Red) -->
+                  <text x="180" y="24" fill="#ff4d79" letter-spacing="1.5">HEALTH</text>
+                  <text id="radar-val-health" x="180" y="38" font-family="JetBrains Mono, monospace" font-size="10" fill="#fda4af">75%</text>
+
+                  <!-- RIGHT: WORK (Electric Blue) -->
+                  <text x="334" y="176" fill="#60a5fa" letter-spacing="1.5">WORK</text>
+                  <text id="radar-val-work" x="334" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#bfdbfe">80%</text>
+
+                  <!-- BOTTOM: PLAY (Ultraviolet Purple) -->
+                  <text x="180" y="334" fill="#c084fc" letter-spacing="1.5">PLAY</text>
+                  <text id="radar-val-play" x="180" y="348" font-family="JetBrains Mono, monospace" font-size="10" fill="#e9d5ff">65%</text>
+
+                  <!-- LEFT: LOVE (Magenta-Violet) -->
+                  <text x="26" y="176" fill="#e879f9" letter-spacing="1.5">LOVE</text>
+                  <text id="radar-val-love" x="26" y="190" font-family="JetBrains Mono, monospace" font-size="10" fill="#f5d0fe">82%</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Summary & Insight Box -->
+          <div class="bg-[#0c0c12]/90 border border-zinc-800 rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="text-zinc-400">CURRENT SCORES:</span>
+              <span id="vector-coords" class="text-blue-400">[H:75% | W:80% | P:65% | L:82%]</span>
+            </div>
+            <p id="advisory-text" class="text-xs text-zinc-300 leading-relaxed font-mono">
+              &gt; INSIGHT: Your four areas are well balanced. Consider checking off a Play activity to keep creative energy high.
+            </p>
+          </div>
+        </div>
+
+      <!-- Right Column (7 cols): Good Time Journal -->
+      <div class="lg:col-span-7 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <!-- Journal Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 pb-3">
+            <div>
+              <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#ff2a5f] animate-pulse"></span>
+                GOOD TIME JOURNAL
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="clearReflections()" class="px-2.5 py-1 rounded bg-[#14141c] hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-300 font-mono text-[11px] transition">
+                CLEAR ENTRIES
+              </button>
+              <button
+                id="reset-all-btn"
+                type="button"
+                onclick="handleResetClick()"
+                class="px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 hover:border-rose-400 text-rose-300 font-mono text-[11px] font-semibold transition"
+              >
+                RESET ALL
+              </button>
+            </div>
+          </div>
+
+          <!-- New Reflection Input Form -->
+          <form id="reflection-form" onsubmit="addReflection(event)" class="mt-4 bg-[#0c0c12]/90 border border-purple-500/20 rounded-lg p-3.5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <!-- Pillar Tag Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-pillar" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Life Area</label>
+                <select id="reflection-pillar" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-zinc-200 outline-none">
+                  <option value="health">HEALTH // Vitality</option>
+                  <option value="work">WORK // Purpose</option>
+                  <option value="play">PLAY // Curiosity</option>
+                  <option value="love">LOVE // Connection</option>
+                </select>
+              </div>
+
+              <!-- Prompt Type Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-type" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Moment Type</label>
+                <select id="reflection-type" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-zinc-200 outline-none">
+                  <option value="ENERGY BOOST">+ Energy Boost</option>
+                  <option value="FLOW STATE">* Flow State</option>
+                  <option value="NEW EXPERIMENT">&gt; New Experiment</option>
+                  <option value="ENERGY DRAIN">- Energy Drain</option>
+                </select>
+              </div>
+
+              <!-- Energy Impact Selector -->
+              <div class="sm:col-span-4">
+                <label for="reflection-impact" class="block font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Score Impact</label>
+                <select id="reflection-impact" class="w-full bg-[#14141c] border border-zinc-700/80 focus:border-purple-400 rounded-md px-2.5 py-2 text-xs font-mono text-purple-300 outline-none">
+                  <option value="5">+5% High Energy</option>
+                  <option value="2">+2% Slight Lift</option>
+                  <option value="0">0% Note Only</option>
+                  <option value="-4">-4% Draining</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="reflection-input"
+                type="text"
+                required
+                maxlength="180"
+                placeholder="Write a note about what gave you energy, put you in flow, or an idea to try..."
+                class="flex-1 bg-[#14141c] border border-zinc-700/80 focus:border-blue-400 rounded-md px-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none font-sans"
+              />
+              <button type="submit" class="px-4 py-2 rounded-md bg-gradient-to-r from-purple-600/30 to-blue-600/30 hover:from-purple-600/45 hover:to-blue-600/45 border border-purple-400/50 text-zinc-100 font-mono text-xs font-semibold tracking-wider transition shrink-0">
+                ADD ENTRY
+              </button>
+            </div>
+          </form>
+
+          <!-- Filter Tabs for Feed -->
+          <div class="flex items-center gap-1.5 mt-4 mb-2.5 overflow-x-auto pb-1">
+            <button onclick="setFeedFilter('all')" data-filter="all" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] bg-purple-500/20 text-purple-300 border border-purple-400/40">
+              ALL ENTRIES
+            </button>
+            <button onclick="setFeedFilter('health')" data-filter="health" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-rose-400 border border-transparent">
+              HEALTH
+            </button>
+            <button onclick="setFeedFilter('work')" data-filter="work" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-blue-400 border border-transparent">
+              WORK
+            </button>
+            <button onclick="setFeedFilter('play')" data-filter="play" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-purple-400 border border-transparent">
+              PLAY
+            </button>
+            <button onclick="setFeedFilter('love')" data-filter="love" class="feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-fuchsia-400 border border-transparent">
+              LOVE
+            </button>
+          </div>
+
+          <!-- Scrolling Journal Feed -->
+          <div id="reflection-feed" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+            <!-- Feed entries rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Reflection Prompt Strip -->
+        <div class="mt-4 pt-3 border-t border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-zinc-400">
+          <div class="flex items-center gap-2">
+            <span class="text-rose-400">REFLECTION PROMPT:</span>
+            <span id="odyssey-prompt" class="text-zinc-300">"What activity made you lose track of time this week?"</span>
+          </div>
+          <button onclick="cyclePrompt()" class="text-blue-400 hover:text-purple-300 underline underline-offset-2 self-start sm:self-auto shrink-0">
+            Next Prompt &rarr;
+          </button>
+        </div>
+      </div>
+
+      </section>
+    </div>
+
+    <!-- PAGE 2: SIMPLIFIED OVERVIEW & CHECK-IN HISTORY GRAPH -->
+    <div id="page-overview" class="page-view hidden space-y-6">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left Column (5 cols): Simplified 4 Core Area Circles -->
+        <div class="lg:col-span-5 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-zinc-800/90 pb-3">
+              <div>
+                <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7] animate-pulse"></span>
+                  CORE LIFE AREAS
+                </h2>
+              </div>
+              <span id="overview-alignment-pill" class="px-2.5 py-1 rounded bg-[#0c0c12] border border-white/25 font-mono text-xs text-white font-semibold">
+                ALIGNMENT: 76%
+              </span>
+            </div>
+
+            <!-- 2x2 Grid of Clean Radial Rings -->
+            <div id="simplified-circles-grid" class="grid grid-cols-2 gap-4 my-5">
+              <!-- Populated dynamically by renderSimplifiedOverview() -->
+            </div>
+          </div>
+
+          <div class="bg-[#0c0c12]/90 border border-zinc-800 rounded-lg p-3 font-mono text-[11px] text-zinc-400">
+            <span>CLICK "SAVE CHECK-IN" ABOVE TO RECORD A NEW DATA POINT</span>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Multi-Series Check-In History Chart -->
+        <div class="lg:col-span-7 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 pb-3">
+              <div>
+                <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_10px_#ffffff] animate-pulse"></span>
+                  CHECK-IN HISTORY GRAPH
+                </h2>
+              </div>
+
+              <!-- Legend -->
+              <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+                <span class="inline-flex items-center gap-1.5 text-white font-semibold">
+                  <span class="w-3 h-0.5 bg-white shadow-[0_0_6px_#ffffff]"></span>
+                  ALIGNMENT
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-rose-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a5f]"></span>
+                  HEALTH
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-blue-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span>
+                  WORK
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-purple-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#a855f7]"></span>
+                  PLAY
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-fuchsia-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#e879f9]"></span>
+                  LOVE
+                </span>
+              </div>
+            </div>
+
+            <!-- Responsive SVG Line Chart -->
+            <div id="checkin-chart-container" class="mt-4 bg-[#0c0c12]/90 border border-zinc-800/90 rounded-xl p-3 sm:p-4">
+              <!-- Populated dynamically by renderCheckInChart() -->
+            </div>
+          </div>
+
+          <!-- Hover / Latest Point Readout Bar -->
+          <div id="chart-readout-bar" class="mt-4 bg-[#0c0c12]/90 border border-zinc-800 rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="text-zinc-400">SELECTED CHECK-IN:</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <div id="chart-readout-values" class="flex flex-wrap items-center gap-3">
+                <!-- Populated dynamically -->
+              </div>
+              <button
+                id="delete-selected-checkin-btn"
+                type="button"
+                onclick="removeSelectedCheckIn()"
+                title="Remove selected check-in"
+                class="px-2 py-1 rounded bg-[#14141c] hover:bg-rose-950/70 border border-zinc-700 hover:border-rose-500/55 text-zinc-300 hover:text-rose-300 font-mono text-[10px] transition"
+              >
+                REMOVE
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Third Section: Trend Insights (Unlocks at 5+ Saved Check-ins) -->
+      <section id="overview-trends-section" class="hud-panel hud-bracket rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 pb-3">
+          <div>
+            <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_8px_#3b82f6] animate-pulse"></span>
+              TREND ANALYSIS
+            </h2>
+          </div>
+          <span id="trends-status-pill" class="px-2.5 py-1 rounded bg-[#0c0c12] border border-purple-500/30 font-mono text-xs text-purple-300 font-semibold">
+            3 / 5 CHECK-INS
+          </span>
+        </div>
+
+        <div id="overview-trends-content" class="mt-4">
+          <!-- Populated dynamically by renderTrendInsights() -->
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 3: AUDIO STUDIO & STORED MP3 LIBRARY -->
+    <div id="page-audio" class="page-view hidden space-y-6">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left Column (5 cols): MP3 Upload Dropzone & Active Deck Controls -->
+        <div class="lg:col-span-5 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between border-b border-zinc-800/90 pb-3">
+              <div>
+                <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-fuchsia-400 shadow-[0_0_8px_#e879f9] animate-pulse"></span>
+                  AUDIO DECK &amp; UPLOAD
+                </h2>
+              </div>
+              <span id="studio-playback-badge" class="px-2.5 py-1 rounded bg-[#0c0c12] border border-zinc-700 font-mono text-xs text-zinc-400 font-semibold">
+                STANDBY
+              </span>
+            </div>
+
+            <!-- Drag & Drop MP3/MP4 Upload Area -->
+            <div
+              id="studio-dropzone"
+              onclick="document.getElementById('mp3-file-input').click()"
+              class="mt-4 border-2 border-dashed border-purple-500/35 hover:border-fuchsia-400/70 bg-[#0c0c12]/90 hover:bg-purple-950/20 rounded-xl p-6 text-center cursor-pointer transition group"
+            >
+              <div class="w-12 h-12 mx-auto rounded-xl bg-purple-500/15 border border-purple-400/40 flex items-center justify-center text-fuchsia-400 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <div class="mt-3 font-orbitron text-xs sm:text-sm font-bold text-zinc-100 tracking-wide">
+                ADD MP3 / MP4 FILES TO LIBRARY
+              </div>
+              <p class="mt-1 font-mono text-[11px] text-zinc-400">
+                Click to browse or drag &amp; drop .MP3 or .MP4 files (audio-only playback)
+              </p>
+              <p class="mt-1 font-mono text-[10px] text-purple-300/80">
+                Tracks are saved to your library &amp; keep playing across pages
+              </p>
+            </div>
+
+            <!-- Active Now-Playing Console -->
+            <div class="mt-4 bg-[#0c0c12]/95 border border-purple-500/25 rounded-xl p-4 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-400">Now Loaded</div>
+                  <div id="studio-track-title" class="font-orbitron text-sm font-bold text-zinc-100 truncate mt-0.5">
+                    No Track Selected
+                  </div>
+                  <div id="studio-track-meta" class="font-mono text-[11px] text-zinc-400 mt-0.5">
+                    Select or upload an MP3 / MP4 to begin
+                  </div>
+                </div>
+                <span id="studio-time-readout" class="font-mono text-xs text-purple-300 bg-[#14141c] border border-zinc-800 px-2.5 py-1 rounded shrink-0">
+                  00:00 / 00:00
+                </span>
+              </div>
+
+              <!-- Studio Scrubber -->
+              <div id="studio-seek-track" class="black-hole-track black-hole-track-studio is-disabled" style="--seek-pct: 0%;">
+                <div class="black-hole-rail">
+                  <div class="black-hole-fill"></div>
+                </div>
+                <div class="black-hole-thumb" aria-hidden="true"></div>
+                <input
+                  id="studio-seek-bar"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  disabled
+                  oninput="seekAudio(this.value)"
+                  aria-label="Studio playback progress"
+                  class="black-hole-slider"
+                />
+              </div>
+
+              <!-- Transport Buttons -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2">
+                  <button
+                    id="studio-prev-btn"
+                    type="button"
+                    onclick="prevTrack()"
+                    disabled
+                    class="px-3 py-2 rounded-lg bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-35 disabled:pointer-events-none border border-zinc-800 font-mono text-xs text-zinc-200 transition"
+                  >
+                    &laquo; PREV
+                  </button>
+                  <button
+                    id="studio-play-btn"
+                    type="button"
+                    onclick="toggleAudioPlayback()"
+                    disabled
+                    class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600/30 to-blue-600/30 hover:from-fuchsia-600/45 hover:to-blue-600/45 disabled:opacity-35 disabled:pointer-events-none border border-fuchsia-400/50 font-mono text-xs font-bold text-white transition"
+                  >
+                    PLAY
+                  </button>
+                  <button
+                    id="studio-next-btn"
+                    type="button"
+                    onclick="nextTrack()"
+                    disabled
+                    class="px-3 py-2 rounded-lg bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-35 disabled:pointer-events-none border border-zinc-800 font-mono text-xs text-zinc-200 transition"
+                  >
+                    NEXT &raquo;
+                  </button>
+                </div>
+
+                <button
+                  id="studio-loop-btn"
+                  type="button"
+                  onclick="toggleAudioLoop()"
+                  class="px-3 py-2 rounded-lg font-mono text-xs border border-zinc-800 text-zinc-400 hover:text-purple-300 transition"
+                >
+                  LOOP TRACK: OFF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Stored MP3/MP4 Playlist & Queue Manager -->
+        <div class="lg:col-span-7 hud-panel hud-bracket rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 pb-3">
+              <div>
+                <h2 class="font-orbitron text-sm sm:text-base font-bold tracking-wider text-zinc-100 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7] animate-pulse"></span>
+                  STORED AUDIO LIBRARY
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="document.getElementById('mp3-file-input').click()"
+                  class="px-3 py-1.5 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-mono text-xs font-semibold transition"
+                >
+                  + ADD AUDIO
+                </button>
+                <button
+                  type="button"
+                  onclick="clearAudioLibrary()"
+                  class="px-2.5 py-1.5 rounded bg-[#14141c] hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-300 font-mono text-xs transition"
+                >
+                  CLEAR LIST
+                </button>
+              </div>
+            </div>
+
+            <!-- Playlist Cycle, Playlist Loop & Shuffle Section -->
+            <div class="mt-3.5 bg-[#0c0c12]/90 border border-purple-500/25 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="playlist-cycle-btn"
+                  type="button"
+                  onclick="startPlaylistCycle()"
+                  class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600/30 to-fuchsia-600/30 hover:from-purple-600/45 hover:to-fuchsia-600/45 border border-purple-400/50 font-mono text-xs font-semibold text-zinc-100 transition flex items-center gap-1.5"
+                >
+                  <span>&#9654;</span> PLAY PLAYLIST
+                </button>
+                <button
+                  id="playlist-loop-btn"
+                  type="button"
+                  onclick="togglePlaylistLoop()"
+                  class="px-3 py-1.5 rounded-lg font-mono text-xs border border-zinc-800 bg-[#14141c] text-zinc-400 hover:text-blue-300 transition"
+                >
+                  PLAYLIST LOOP: ON
+                </button>
+                <button
+                  id="playlist-shuffle-btn"
+                  type="button"
+                  onclick="togglePlaylistShuffle()"
+                  class="px-3 py-1.5 rounded-lg font-mono text-xs border border-zinc-800 bg-[#14141c] text-zinc-400 hover:text-fuchsia-300 transition"
+                >
+                  SHUFFLE: OFF
+                </button>
+              </div>
+              <span id="playlist-queue-status" class="font-mono text-[10px] text-zinc-400">
+                ORDER: SEQUENTIAL
+              </span>
+            </div>
+
+            <!-- Stored MP3 List Container -->
+            <div id="stored-mp3-list" class="mt-4 space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+              <!-- Populated dynamically via renderAudioLibrary() -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-zinc-800/90 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+            <span id="library-storage-status">BROWSER AUDIO STORAGE: READY</span>
+            <span id="library-track-total">0 TRACKS STORED</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'life_design_dashboard_v3';
+
+    const PILLAR_META = {
+      health: {
+        id: 'health',
+        label: 'HEALTH',
+        subtitle: 'Vitality & Energy',
+        color: '#ff2a5f',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        ringBg: 'rgba(255, 42, 95, 0.14)',
+        defaultTasks: [
+          { id: 'h1', text: '7.5+ hours restorative sleep', done: true },
+          { id: 'h2', text: '30 min intentional movement / workout', done: true },
+          { id: 'h3', text: 'Hydrate & balanced whole-food meals', done: true },
+          { id: 'h4', text: '15 min outdoor sunlight & fresh air', done: true },
+          { id: 'h5', text: 'Evening screen-free wind-down', done: false },
+          { id: 'h6', text: 'Stretching or mobility check-in', done: false }
+        ]
+      },
+      work: {
+        id: 'work',
+        label: 'WORK',
+        subtitle: 'Purpose & Craft',
+        color: '#3b82f6',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
+        ringBg: 'rgba(59, 130, 246, 0.14)',
+        defaultTasks: [
+          { id: 'w1', text: '90 min deep focus block on top priority', done: true },
+          { id: 'w2', text: 'Clear inbox & align daily milestones', done: true },
+          { id: 'w3', text: 'Make measurable progress on a key project', done: true },
+          { id: 'w4', text: 'Learn or practice a core craft skill', done: true },
+          { id: 'w5', text: 'Share progress or collaborate with peers', done: true },
+          { id: 'w6', text: 'End-of-day shutdown & tomorrow plan', done: false }
+        ]
+      },
+      play: {
+        id: 'play',
+        label: 'PLAY',
+        subtitle: 'Curiosity & Joy',
+        color: '#a855f7',
+        badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        ringBg: 'rgba(168, 85, 247, 0.14)',
+        defaultTasks: [
+          { id: 'p1', text: '45 min hobby or creative exploration', done: true },
+          { id: 'p2', text: 'Try something new with zero pressure', done: true },
+          { id: 'p3', text: 'Read, listen to music, or play a game', done: true },
+          { id: 'p4', text: 'Unstructured curiosity rabbit-hole', done: true },
+          { id: 'p5', text: 'Step away from productivity metrics', done: false },
+          { id: 'p6', text: 'Capture a fun idea in your journal', done: false }
+        ]
+      },
+      love: {
+        id: 'love',
+        label: 'LOVE',
+        subtitle: 'Connection & Community',
+        color: '#e879f9',
+        badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40',
+        ringBg: 'rgba(232, 121, 249, 0.14)',
+        defaultTasks: [
+          { id: 'l1', text: 'Undistracted conversation with a loved one', done: true },
+          { id: 'l2', text: 'Reach out to a friend or family member', done: true },
+          { id: 'l3', text: 'Express genuine gratitude or appreciation', done: true },
+          { id: 'l4', text: 'Share a meal or quality time together', done: true },
+          { id: 'l5', text: 'Practice active listening & presence', done: true },
+          { id: 'l6', text: 'Plan a future hangout or community event', done: false }
+        ]
+      }
+    };
+
+    const ODYSSEY_PROMPTS = [
+      '"What activity made you lose track of time this week?"',
+      '"Which part of your day gave you an unexpected surge of energy?"',
+      '"If you could prototype one small change next week, what would it be?"',
+      '"Where did you feel most engaged and authentic today?"',
+      '"What drained your battery today, and how can you reframe or reduce it?"'
+    ];
+
+    function buildDefaultState() {
+      const tasks = {};
+      Object.keys(PILLAR_META).forEach(key => {
+        tasks[key] = structuredClone(PILLAR_META[key].defaultTasks);
+      });
+
+      return {
+        activePage: 'dashboard',
+        feedFilter: 'all',
+        promptIndex: 0,
+        tasks,
+        reflections: [
+          {
+            id: 'ref-1',
+            pillar: 'work',
+            type: 'FLOW STATE',
+            impact: 5,
+            text: 'Completed an uninterrupted 90-minute design sprint with zero notifications.',
+            timestamp: 'Today, 10:15 AM'
+          },
+          {
+            id: 'ref-2',
+            pillar: 'health',
+            type: 'ENERGY BOOST',
+            impact: 4,
+            text: 'Morning sunlight walk before checking messages noticeably lifted focus.',
+            timestamp: 'Yesterday, 6:40 PM'
+          },
+          {
+            id: 'ref-3',
+            pillar: 'love',
+            type: 'ENERGY BOOST',
+            impact: 5,
+            text: 'Cooked dinner with family and had a long phone-free catch-up.',
+            timestamp: '2 days ago'
+          }
+        ],
+        checkIns: [
+          { id: 'ci-1', label: 'Check-In #1', timestamp: '3 days ago', health: 67, work: 67, play: 50, love: 67, alignment: 63 },
+          { id: 'ci-2', label: 'Check-In #2', timestamp: 'Yesterday', health: 67, work: 83, play: 50, love: 83, alignment: 71 },
+          { id: 'ci-3', label: 'Check-In #3', timestamp: 'Today', health: 67, work: 83, play: 67, love: 83, alignment: 75 }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = buildDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          tasks: { ...def.tasks, ...(parsed.tasks || {}) },
+          reflections: Array.isArray(parsed.reflections) ? parsed.reflections : def.reflections,
+          checkIns: Array.isArray(parsed.checkIns) && parsed.checkIns.length > 0 ? parsed.checkIns : def.checkIns
+        };
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    let appState = loadState();
+    let toastTimer = null;
+    let pageTransitionTimer = null;
+    let selectedChartIndex = null;
+    let resetConfirmPending = false;
+    let resetConfirmTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // =========================================================================
+    // 2. UTILITIES & SCORE CALCULATIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('hud-toast');
+      const msgEl = document.getElementById('hud-toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function updateClock() {
+      const el = document.getElementById('live-clock');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function triggerBrandIconRapidSpin() {
+      const icon = document.getElementById('brand-compass-icon');
+      if (!icon) return;
+      icon.classList.remove('rapid-ccw');
+      void icon.offsetWidth;
+      icon.classList.add('rapid-ccw');
+      setTimeout(() => {
+        icon.classList.remove('rapid-ccw');
+      }, 680);
+    }
+
+    function getPillarScore(pillarKey) {
+      const list = appState.tasks[pillarKey] || [];
+      if (list.length === 0) return 0;
+      const doneCount = list.filter(t => t.done).length;
+      return Math.round((doneCount / list.length) * 100);
+    }
+
+    function getAllScores() {
+      const health = getPillarScore('health');
+      const work = getPillarScore('work');
+      const play = getPillarScore('play');
+      const love = getPillarScore('love');
+      const alignment = Math.round((health + work + play + love) / 4);
+      const values = [health, work, play, love];
+      const spread = Math.max(...values) - Math.min(...values);
+      const symmetry = Math.max(0, Math.min(100, 100 - spread));
+      return { health, work, play, love, alignment, symmetry };
+    }
+
+    function getStatusLabel(score) {
+      if (score >= 80) return { text: 'THRIVING', cls: 'text-emerald-300 border-emerald-500/40 bg-emerald-500/15' };
+      if (score >= 55) return { text: 'STEADY', cls: 'text-blue-300 border-blue-500/40 bg-blue-500/15' };
+      if (score >= 30) return { text: 'NEEDS FOCUS', cls: 'text-amber-300 border-amber-500/40 bg-amber-500/15' };
+      return { text: 'LOW BATTERY', cls: 'text-rose-300 border-rose-500/40 bg-rose-500/15' };
+    }
+
+    // =========================================================================
+    // 3. DASHBOARD RENDERING (PILLARS, RADAR, JOURNAL)
+    // =========================================================================
+    function buildGaugePulseSvg(uid, cx, cy, radius, strokeWidth, score, color) {
+      if (score <= 0) return '';
+      const circumference = 2 * Math.PI * radius;
+      const fillLen = (score / 100) * circumference;
+      const segLen = Math.max(8, Math.min(20, fillLen * 0.32));
+
+      return `
+        <defs>
+          <clipPath id="clip-${uid}">
+            <circle
+              cx="${cx}"
+              cy="${cy}"
+              r="${radius}"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="${strokeWidth + 4}"
+              stroke-linecap="round"
+              stroke-dasharray="${fillLen.toFixed(2)} ${circumference.toFixed(2)}"
+              stroke-dashoffset="0"
+            />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#clip-${uid})">
+          <circle
+            cx="${cx}"
+            cy="${cy}"
+            r="${radius}"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="${strokeWidth}"
+            stroke-linecap="round"
+            stroke-dasharray="${segLen.toFixed(2)} ${circumference.toFixed(2)}"
+            stroke-dashoffset="${segLen.toFixed(2)}"
+            opacity="0"
+            data-pulse-gauge="true"
+            data-fill-len="${fillLen.toFixed(2)}"
+            data-seg-len="${segLen.toFixed(2)}"
+            style="filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 8px ${color});"
+          />
+        </g>
+      `;
+    }
+
+    function renderPillars() {
+      const grid = document.getElementById('pillars-grid');
+      if (!grid) return;
+
+      const radius = 32;
+      const circumference = 2 * Math.PI * radius;
+      const pillarKeys = Object.keys(PILLAR_META);
+
+      grid.innerHTML = pillarKeys.map((key) => {
+        const meta = PILLAR_META[key];
+        const tasks = appState.tasks[key] || [];
+        const score = getPillarScore(key);
+        const doneCount = tasks.filter(t => t.done).length;
+        const offset = circumference - (score / 100) * circumference;
+        const status = getStatusLabel(score);
+        const pulseSvg = buildGaugePulseSvg(`dash-${key}`, 40, 40, radius, 6, score, meta.color);
+
+        return `
+          <article class="hud-panel hud-bracket rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <!-- Card Header & Radial Ring -->
+              <div class="flex items-center justify-between gap-3 border-b border-zinc-800/90 pb-3.5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background:${meta.color}; box-shadow:0 0 8px ${meta.color};"></span>
+                    <h2 class="font-orbitron text-base font-bold tracking-wider text-zinc-100">${meta.label}</h2>
+                  </div>
+                  <span class="inline-block mt-2 px-2 py-0.5 rounded border font-mono text-[10px] font-semibold ${status.cls}">
+                    ${status.text}
+                  </span>
+                </div>
+
+                <!-- SVG Circular Gauge -->
+                <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                  <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="${radius}" fill="none" stroke="${meta.ringBg}" stroke-width="6" />
+                    <circle
+                      cx="40"
+                      cy="40"
+                      r="${radius}"
+                      fill="none"
+                      stroke="${meta.color}"
+                      stroke-width="6"
+                      stroke-linecap="round"
+                      stroke-dasharray="${circumference}"
+                      stroke-dashoffset="${offset}"
+                      class="gauge-progress"
+                    />
+                    ${pulseSvg}
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="font-orbitron text-base font-bold text-zinc-100">${score}%</span>
+                    <span class="font-mono text-[9px] text-zinc-400">${doneCount}/${tasks.length}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Checklist Items -->
+              <div class="mt-3.5 space-y-2 max-h-[215px] overflow-y-auto pr-1">
+                ${tasks.map((task, idx) => `
+                  <div class="group flex items-center justify-between gap-2 bg-[#0c0c12]/90 hover:bg-[#14141e] border ${task.done ? 'border-purple-500/30' : 'border-zinc-800/90'} rounded-lg px-2.5 py-2 transition">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0 select-none">
+                      <input
+                        type="checkbox"
+                        ${task.done ? 'checked' : ''}
+                        onchange="toggleTask('${key}', ${idx})"
+                        style="accent-color: ${meta.color};"
+                        class="w-3.5 h-3.5 rounded cursor-pointer shrink-0"
+                      />
+                      <span class="text-xs ${task.done ? 'line-through text-zinc-500' : 'text-zinc-200'} leading-snug">
+                        ${escapeHtml(task.text)}
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      onclick="removeTask('${key}', ${idx})"
+                      title="Remove activity"
+                      class="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-rose-400 font-mono text-xs px-1 transition"
+                    >&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Add Custom Activity & Toggle All -->
+            <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+              <form onsubmit="addTask(event, '${key}')" class="flex items-center gap-1.5">
+                <input
+                  id="new-task-${key}"
+                  type="text"
+                  maxlength="90"
+                  placeholder="Add ${meta.label.toLowerCase()} activity..."
+                  class="flex-1 bg-[#0c0c12] border border-zinc-800 focus:border-purple-400 rounded-md px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  class="px-2.5 py-1.5 rounded-md bg-[#161622] hover:bg-purple-500/25 border border-zinc-700 hover:border-purple-400/50 font-mono text-xs text-zinc-200 transition"
+                >+</button>
+              </form>
+              <div class="flex items-center justify-between font-mono text-[10px] text-zinc-400">
+                <span>${doneCount} OF ${tasks.length} COMPLETED</span>
+                <button
+                  type="button"
+                  onclick="toggleAllTasks('${key}')"
+                  class="text-purple-300 hover:text-white underline underline-offset-2 transition"
+                >
+                  ${doneCount === tasks.length && tasks.length > 0 ? 'Uncheck all' : 'Check all'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleTask(pillarKey, idx) {
+      if (!appState.tasks[pillarKey] || !appState.tasks[pillarKey][idx]) return;
+      appState.tasks[pillarKey][idx].done = !appState.tasks[pillarKey][idx].done;
+      saveState();
+      renderPillars();
+      updateHeaderAndRadar();
+      if (appState.activePage === 'overview') renderSimplifiedOverview();
+    }
+
+    function toggleAllTasks(pillarKey) {
+      const list = appState.tasks[pillarKey] || [];
+      if (list.length === 0) return;
+      const allDone = list.every(t => t.done);
+      list.forEach(t => { t.done = !allDone; });
+      saveState();
+      renderPillars();
+      updateHeaderAndRadar();
+      if (appState.activePage === 'overview') renderSimplifiedOverview();
+    }
+
+    function addTask(event, pillarKey) {
+      event.preventDefault();
+      const input = document.getElementById(`new-task-${pillarKey}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      appState.tasks[pillarKey].push({
+        id: `${pillarKey}-${Date.now()}`,
+        text,
+        done: false
+      });
+      input.value = '';
+      saveState();
+      renderPillars();
+      updateHeaderAndRadar();
+      if (appState.activePage === 'overview') renderSimplifiedOverview();
+      showToast(`Added activity to ${PILLAR_META[pillarKey].label}`);
+    }
+
+    function removeTask(pillarKey, idx) {
+      if (!appState.tasks[pillarKey]) return;
+      appState.tasks[pillarKey].splice(idx, 1);
+      saveState();
+      renderPillars();
+      updateHeaderAndRadar();
+      if (appState.activePage === 'overview') renderSimplifiedOverview();
+    }
+
+    function updateHeaderAndRadar() {
+      const { health, work, play, love, alignment, symmetry } = getAllScores();
+
+      const overallEl = document.getElementById('overall-score');
+      const harmonicEl = document.getElementById('harmonic-badge');
+      const diagEl = document.getElementById('balance-diagnostic');
+      const symEl = document.getElementById('symmetry-score');
+      const coordsEl = document.getElementById('vector-coords');
+      const advisoryEl = document.getElementById('advisory-text');
+
+      if (overallEl) overallEl.textContent = alignment;
+
+      if (harmonicEl) {
+        if (symmetry >= 80) {
+          harmonicEl.textContent = 'WELL BALANCED';
+          harmonicEl.className = 'font-mono text-xs font-bold text-blue-400';
+        } else if (symmetry >= 60) {
+          harmonicEl.textContent = 'MODERATE TILT';
+          harmonicEl.className = 'font-mono text-xs font-bold text-purple-300';
+        } else {
+          harmonicEl.textContent = 'UNEVEN FOCUS';
+          harmonicEl.className = 'font-mono text-xs font-bold text-rose-400';
+        }
+      }
+
+      if (diagEl) {
+        diagEl.textContent = symmetry >= 75 ? 'BALANCE: STEADY' : 'BALANCE: NEEDS ATTENTION';
+      }
+
+      if (symEl) symEl.textContent = `BALANCE: ${symmetry}%`;
+      if (coordsEl) coordsEl.textContent = `[H:${health}% | W:${work}% | P:${play}% | L:${love}%]`;
+
+      // Update SVG Radar Polygon & Nodes (center 180,180; max radius 120)
+      const rH = (health / 100) * 120;
+      const rW = (work / 100) * 120;
+      const rP = (play / 100) * 120;
+      const rL = (love / 100) * 120;
+
+      const pH = [180, 180 - rH];
+      const pW = [180 + rW, 180];
+      const pP = [180, 180 + rP];
+      const pL = [180 - rL, 180];
+
+      const poly = document.getElementById('radar-polygon');
+      if (poly) {
+        poly.setAttribute('points', `${pH[0]},${pH[1]} ${pW[0]},${pW[1]} ${pP[0]},${pP[1]} ${pL[0]},${pL[1]}`);
+      }
+
+      const setNode = (id, pt) => {
+        const node = document.getElementById(id);
+        if (node) {
+          node.setAttribute('cx', pt[0]);
+          node.setAttribute('cy', pt[1]);
+        }
+      };
+      setNode('node-health', pH);
+      setNode('node-work', pW);
+      setNode('node-play', pP);
+      setNode('node-love', pL);
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${val}%`;
+      };
+      setVal('radar-val-health', health);
+      setVal('radar-val-work', work);
+      setVal('radar-val-play', play);
+      setVal('radar-val-love', love);
+
+      if (advisoryEl) {
+        const areaPairs = [
+          { name: 'Health', val: health },
+          { name: 'Work', val: work },
+          { name: 'Play', val: play },
+          { name: 'Love', val: love }
+        ].sort((a, b) => a.val - b.val);
+        const lowest = areaPairs[0];
+        const highest = areaPairs[3];
+
+        if (highest.val - lowest.val <= 18) {
+          advisoryEl.textContent = `> INSIGHT: Your four life areas are evenly aligned around ${alignment}%. Keep up your steady rhythm.`;
+        } else {
+          advisoryEl.textContent = `> INSIGHT: ${highest.name} (${highest.val}%) is leading while ${lowest.name} (${lowest.val}%) is lowest. Try checking off one small ${lowest.name} activity next.`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. GOOD TIME JOURNAL & CHECK-IN SNAPSHOTS
+    // =========================================================================
+    function addReflection(event) {
+      event.preventDefault();
+      const pillar = document.getElementById('reflection-pillar').value;
+      const type = document.getElementById('reflection-type').value;
+      const impact = Number(document.getElementById('reflection-impact').value);
+      const input = document.getElementById('reflection-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = `Today, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      appState.reflections.unshift({
+        id: `ref-${Date.now()}`,
+        pillar,
+        type,
+        impact,
+        text,
+        timestamp: timeStr
+      });
+
+      input.value = '';
+      saveState();
+      renderReflections();
+      showToast('Added entry to Good Time Journal');
+    }
+
+    function setFeedFilter(filter) {
+      appState.feedFilter = filter;
+      document.querySelectorAll('.feed-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] bg-purple-500/20 text-purple-300 border border-purple-400/40'
+          : 'feed-filter-btn px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-zinc-200 border border-transparent';
+      });
+      renderReflections();
+    }
+
+    function renderReflections() {
+      const feed = document.getElementById('reflection-feed');
+      if (!feed) return;
+
+      const items = appState.feedFilter === 'all'
+        ? appState.reflections
+        : appState.reflections.filter(r => r.pillar === appState.feedFilter);
+
+      if (items.length === 0) {
+        feed.innerHTML = `
+          <div class="border border-dashed border-zinc-800 rounded-lg p-6 text-center font-mono text-xs text-zinc-500">
+            NO JOURNAL ENTRIES FOR THIS FILTER YET
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = items.map(item => {
+        const meta = PILLAR_META[item.pillar] || PILLAR_META.work;
+        const impactText = item.impact > 0 ? `+${item.impact}%` : `${item.impact}%`;
+        const impactCls = item.impact > 0
+          ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10'
+          : item.impact < 0
+            ? 'text-rose-300 border-rose-500/35 bg-rose-500/10'
+            : 'text-zinc-400 border-zinc-700 bg-zinc-800/60';
+
+        return `
+          <div class="bg-[#0c0c12]/90 border border-zinc-800/90 hover:border-purple-500/30 rounded-lg p-3 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-semibold ${meta.badgeClass}">
+                  ${meta.label}
+                </span>
+                <span class="font-mono text-[10px] text-zinc-400">${escapeHtml(item.type)}</span>
+                <span class="px-1.5 py-0.5 rounded border font-mono text-[10px] ${impactCls}">
+                  ${impactText}
+                </span>
+              </div>
+              <span class="font-mono text-[10px] text-zinc-500">${escapeHtml(item.timestamp)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${escapeHtml(item.text)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cyclePrompt() {
+      appState.promptIndex = (appState.promptIndex + 1) % ODYSSEY_PROMPTS.length;
+      const el = document.getElementById('odyssey-prompt');
+      if (el) el.textContent = ODYSSEY_PROMPTS[appState.promptIndex];
+      saveState();
+    }
+
+    function clearReflections() {
+      appState.reflections = [];
+      saveState();
+      renderReflections();
+      showToast('Cleared journal entries');
+    }
+
+    function restoreResetButton() {
+      resetConfirmPending = false;
+      clearTimeout(resetConfirmTimer);
+      const btn = document.getElementById('reset-all-btn');
+      if (!btn) return;
+      btn.textContent = 'RESET ALL';
+      btn.className = 'px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 hover:border-rose-400 text-rose-300 font-mono text-[11px] font-semibold transition';
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('reset-all-btn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        if (btn) {
+          btn.textContent = 'CONFIRM RESET?';
+          btn.className = 'px-2.5 py-1 rounded bg-rose-600/35 hover:bg-rose-600/45 border border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.35)] font-mono text-[11px] font-bold transition';
+        }
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          restoreResetButton();
+        }, 3500);
+        return;
+      }
+
+      restoreResetButton();
+      resetAllData();
+    }
+
+    function resetAllData() {
+      appState = buildDefaultState();
+      selectedChartIndex = null;
+      saveState();
+      renderPillars();
+      updateHeaderAndRadar();
+      renderReflections();
+      updateCheckInBadge();
+      if (appState.activePage === 'overview') {
+        renderSimplifiedOverview();
+        renderCheckInChart();
+        renderTrendInsights();
+      }
+      showToast('Dashboard reset to default baseline');
+    }
+
+    function updateCheckInBadge() {
+      const badge = document.getElementById('checkin-count-badge');
+      if (badge) badge.textContent = appState.checkIns.length;
+    }
+
+    function quickCheckIn() {
+      const scores = getAllScores();
+      const now = new Date();
+      const num = appState.checkIns.length + 1;
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      appState.checkIns.push({
+        id: `ci-${Date.now()}`,
+        label: `Check-In #${num}`,
+        timestamp: timeStr,
+        health: scores.health,
+        work: scores.work,
+        play: scores.play,
+        love: scores.love,
+        alignment: scores.alignment
+      });
+
+      selectedChartIndex = appState.checkIns.length - 1;
+      saveState();
+      updateCheckInBadge();
+
+      if (appState.activePage === 'overview') {
+        renderSimplifiedOverview();
+        renderCheckInChart();
+        renderTrendInsights();
+      }
+      showToast(`Saved Check-In #${num} (Alignment: ${scores.alignment}%)`);
+    }
+
+    // =========================================================================
+    // 5. PAGE NAVIGATION & OVERVIEW / TRENDS VIEWS
+    // =========================================================================
+    function switchPage(pageName, immediate = false) {
+      const validPages = ['dashboard', 'overview', 'audio'];
+      const targetPage = validPages.includes(pageName) ? pageName : 'dashboard';
+      const pageEls = {
+        dashboard: document.getElementById('page-dashboard'),
+        overview: document.getElementById('page-overview'),
+        audio: document.getElementById('page-audio')
+      };
+      const incomingEl = pageEls[targetPage];
+      const outgoingEl = Object.values(pageEls).find(el => el && !el.classList.contains('hidden'));
+
+      if (!immediate) {
+        triggerBrandIconRapidSpin();
+      }
+
+      appState.activePage = targetPage;
+      document.body.setAttribute('data-theme', targetPage);
+      setAmbientTheme(targetPage);
+
+      document.querySelectorAll('.page-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.page === appState.activePage;
+        btn.className = isActive
+          ? 'page-nav-btn px-3.5 py-2 rounded-lg font-mono text-xs font-semibold tracking-wider transition flex items-center gap-2 bg-purple-500/20 text-purple-200 border border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.18)]'
+          : 'page-nav-btn px-3.5 py-2 rounded-lg font-mono text-xs font-semibold tracking-wider transition flex items-center gap-2 text-zinc-400 hover:text-zinc-200 border border-zinc-800/90 hover:border-purple-500/35 bg-[#0c0c12]/70';
+      });
+
+      const prepareIncoming = () => {
+        if (targetPage === 'overview') {
+          renderSimplifiedOverview();
+          renderCheckInChart();
+          renderTrendInsights();
+        } else if (targetPage === 'audio') {
+          renderAudioLibrary();
+        }
+      };
+
+      clearTimeout(pageTransitionTimer);
+
+      if (immediate || !outgoingEl || outgoingEl === incomingEl) {
+        Object.values(pageEls).forEach(el => {
+          if (el && el !== incomingEl) {
+            el.classList.add('hidden');
+            el.classList.remove('page-fading-out');
+          }
+        });
+        prepareIncoming();
+        incomingEl.classList.remove('hidden', 'page-fading-out');
+        saveState();
+        return;
+      }
+
+      outgoingEl.classList.add('page-fading-out');
+
+      pageTransitionTimer = setTimeout(() => {
+        outgoingEl.classList.add('hidden');
+        outgoingEl.classList.remove('page-fading-out');
+
+        prepareIncoming();
+
+        incomingEl.classList.add('page-fading-out');
+        incomingEl.classList.remove('hidden');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            incomingEl.classList.remove('page-fading-out');
+          });
+        });
+      }, 210);
+
+      saveState();
+    }
+
+    function renderSimplifiedOverview() {
+      const grid = document.getElementById('simplified-circles-grid');
+      const alignPill = document.getElementById('overview-alignment-pill');
+      if (!grid) return;
+
+      const scores = getAllScores();
+      if (alignPill) alignPill.textContent = `ALIGNMENT: ${scores.alignment}%`;
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      const pillarKeys = Object.keys(PILLAR_META);
+
+      grid.innerHTML = pillarKeys.map((key) => {
+        const meta = PILLAR_META[key];
+        const val = scores[key];
+        const offset = circumference - (val / 100) * circumference;
+        const pulseSvg = buildGaugePulseSvg(`over-${key}`, 55, 55, radius, 8, val, meta.color);
+
+        return `
+          <div class="bg-[#0c0c12]/90 border border-zinc-800/90 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 110 110">
+                <circle cx="55" cy="55" r="${radius}" fill="none" stroke="${meta.ringBg}" stroke-width="8" />
+                <circle
+                  cx="55"
+                  cy="55"
+                  r="${radius}"
+                  fill="none"
+                  stroke="${meta.color}"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-dasharray="${circumference}"
+                  stroke-dashoffset="${offset}"
+                  class="gauge-progress"
+                />
+                ${pulseSvg}
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="font-orbitron text-xl font-bold text-zinc-100">${val}%</span>
+              </div>
+            </div>
+            <div class="mt-2.5 font-orbitron text-xs font-bold tracking-widest" style="color:${meta.color};">
+              ${meta.label}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectChartPoint(index) {
+      selectedChartIndex = index;
+      renderCheckInChart();
+    }
+
+    function removeCheckIn(index) {
+      const data = appState.checkIns || [];
+      if (index < 0 || index >= data.length) return;
+
+      const removed = data.splice(index, 1)[0];
+      if (data.length === 0) {
+        selectedChartIndex = null;
+      } else {
+        selectedChartIndex = Math.min(index, data.length - 1);
+      }
+
+      saveState();
+      updateCheckInBadge();
+      renderCheckInChart();
+      renderTrendInsights();
+      showToast(`Removed ${removed.label}`);
+    }
+
+    function removeSelectedCheckIn() {
+      const data = appState.checkIns || [];
+      if (data.length === 0) return;
+      const targetIdx = selectedChartIndex !== null && data[selectedChartIndex]
+        ? selectedChartIndex
+        : data.length - 1;
+      removeCheckIn(targetIdx);
+    }
+
+    function renderCheckInChart() {
+      const container = document.getElementById('checkin-chart-container');
+      const readoutValues = document.getElementById('chart-readout-values');
+      const deleteBtn = document.getElementById('delete-selected-checkin-btn');
+      if (!container) return;
+
+      const data = appState.checkIns || [];
+      if (data.length === 0) {
+        if (readoutValues) readoutValues.innerHTML = `<span class="text-zinc-500">NONE</span>`;
+        if (deleteBtn) deleteBtn.classList.add('hidden');
+        container.innerHTML = `<div class="h-64 flex items-center justify-center font-mono text-xs text-zinc-500">NO SAVED CHECK-INS YET</div>`;
+        return;
+      }
+
+      if (deleteBtn) deleteBtn.classList.remove('hidden');
+
+      const activeIdx = selectedChartIndex !== null && data[selectedChartIndex]
+        ? selectedChartIndex
+        : data.length - 1;
+      const activePoint = data[activeIdx];
+
+      if (readoutValues && activePoint) {
+        readoutValues.innerHTML = `
+          <span class="text-zinc-300 font-semibold">${escapeHtml(activePoint.label)} (${escapeHtml(activePoint.timestamp)}):</span>
+          <span class="text-white font-bold">ALIGN ${activePoint.alignment}%</span>
+          <span class="text-rose-400">H ${activePoint.health}%</span>
+          <span class="text-blue-400">W ${activePoint.work}%</span>
+          <span class="text-purple-400">P ${activePoint.play}%</span>
+          <span class="text-fuchsia-400">L ${activePoint.love}%</span>
+        `;
+      }
+
+      const width = 680;
+      const height = 270;
+      const padL = 40;
+      const padR = 24;
+      const padT = 20;
+      const padB = 36;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const getX = (i) => {
+        if (data.length === 1) return padL + plotW / 2;
+        return padL + (i / (data.length - 1)) * plotW;
+      };
+      const getY = (val) => padT + plotH - (Math.max(0, Math.min(100, val)) / 100) * plotH;
+
+      const seriesConfig = [
+        { key: 'health', color: '#ff2a5f', width: 2, dash: '' },
+        { key: 'work', color: '#3b82f6', width: 2, dash: '' },
+        { key: 'play', color: '#a855f7', width: 2, dash: '' },
+        { key: 'love', color: '#e879f9', width: 2, dash: '' },
+        { key: 'alignment', color: '#ffffff', width: 3.2, dash: '' }
+      ];
+
+      const gridLines = [0, 25, 50, 75, 100].map(v => {
+        const y = getY(v);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="rgba(161,161,170,0.14)" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 3}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="#71717a">${v}</text>
+        `;
+      }).join('');
+
+      const polylines = seriesConfig.map(s => {
+        const pts = data.map((d, i) => `${getX(i)},${getY(d[s.key])}`).join(' ');
+        const glow = s.key === 'alignment' ? 'style="filter: drop-shadow(0 0 6px rgba(255,255,255,0.65));"' : '';
+        return `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round" points="${pts}" ${glow} />`;
+      }).join('');
+
+      const xLabelsAndNodes = data.map((d, i) => {
+        const x = getX(i);
+        const isSelected = i === activeIdx;
+        const shortLabel = `#${i + 1}`;
+        return `
+          <g class="cursor-pointer" onclick="selectChartPoint(${i})">
+            <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${isSelected ? 'rgba(255,255,255,0.28)' : 'rgba(168,85,247,0.08)'}" stroke-width="${isSelected ? 1.5 : 1}" stroke-dasharray="3 3" />
+            <circle cx="${x}" cy="${getY(d.health)}" r="${isSelected ? 4.5 : 3}" fill="#ff2a5f" />
+            <circle cx="${x}" cy="${getY(d.work)}" r="${isSelected ? 4.5 : 3}" fill="#3b82f6" />
+            <circle cx="${x}" cy="${getY(d.play)}" r="${isSelected ? 4.5 : 3}" fill="#a855f7" />
+            <circle cx="${x}" cy="${getY(d.love)}" r="${isSelected ? 4.5 : 3}" fill="#e879f9" />
+            <circle cx="${x}" cy="${getY(d.alignment)}" r="${isSelected ? 6 : 4.2}" fill="#ffffff" stroke="#09090d" stroke-width="1.5" />
+            <text x="${x}" y="${height - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="${isSelected ? '#ffffff' : '#a1a1aa'}">${shortLabel}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible select-none">
+          ${gridLines}
+          ${polylines}
+          ${xLabelsAndNodes}
+        </svg>
+        <div class="mt-3 pt-2.5 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto pb-1">
+          ${data.map((d, i) => {
+            const isSel = i === activeIdx;
+            return `
+              <div class="inline-flex items-center rounded-md border font-mono text-[11px] shrink-0 transition ${isSel ? 'bg-purple-500/20 border-purple-400/50 text-purple-200' : 'bg-[#14141c] border-zinc-800 text-zinc-400 hover:border-zinc-700'}">
+                <button
+                  type="button"
+                  onclick="selectChartPoint(${i})"
+                  class="px-2 py-1 text-left hover:text-white transition"
+                >
+                  ${escapeHtml(d.label)} <span class="text-zinc-500">(${d.alignment}%)</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="removeCheckIn(${i})"
+                  title="Remove ${escapeHtml(d.label)}"
+                  class="px-1.5 py-1 border-l border-zinc-800/80 text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-r-md transition"
+                >&times;</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderTrendInsights() {
+      const container = document.getElementById('overview-trends-content');
+      const statusPill = document.getElementById('trends-status-pill');
+      if (!container) return;
+
+      const data = appState.checkIns || [];
+      const count = data.length;
+
+      if (statusPill) {
+        statusPill.textContent = count >= 5 ? `${count} CHECK-INS ANALYZED` : `${count} / 5 CHECK-INS`;
+      }
+
+      if (count < 5) {
+        const remaining = 5 - count;
+        const pct = Math.min(100, Math.round((count / 5) * 100));
+        container.innerHTML = `
+          <div class="bg-[#0c0c12]/90 border border-dashed border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="font-mono text-xs font-semibold text-zinc-200">
+                SAVE ${remaining} MORE CHECK-IN${remaining === 1 ? '' : 'S'} TO UNLOCK TREND INSIGHTS
+              </div>
+              <p class="font-mono text-[11px] text-zinc-400">
+                Trend diagnostics compare your momentum, consistency, and top growth areas once 5 check-ins are logged.
+              </p>
+            </div>
+            <div class="w-full sm:w-48 shrink-0 space-y-1.5">
+              <div class="flex justify-between font-mono text-[10px] text-zinc-400">
+                <span>PROGRESS</span>
+                <span>${count} / 5</span>
+              </div>
+              <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                <div class="h-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const first = data[0];
+      const latest = data[data.length - 1];
+      const alignDelta = latest.alignment - first.alignment;
+      const deltaSign = alignDelta > 0 ? '+' : '';
+
+      const pillarKeys = ['health', 'work', 'play', 'love'];
+      const pillarTrends = pillarKeys.map(key => {
+        const meta = PILLAR_META[key];
+        const avg = Math.round(data.reduce((sum, item) => sum + (item[key] || 0), 0) / count);
+        const delta = (latest[key] || 0) - (first[key] || 0);
+        return { key, meta, avg, delta };
+      });
+
+      const strongest = [...pillarTrends].sort((a, b) => b.avg - a.avg)[0];
+      const fastestGrowing = [...pillarTrends].sort((a, b) => b.delta - a.delta)[0];
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[#0c0c12]/90 border border-zinc-800/90 rounded-xl p-4 space-y-1.5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Overall Trajectory</div>
+            <div class="font-orbitron text-xl font-bold ${alignDelta >= 0 ? 'text-emerald-300' : 'text-rose-400'}">
+              ${deltaSign}${alignDelta}% ALIGNMENT
+            </div>
+            <p class="font-mono text-[11px] text-zinc-400">
+              Moved from ${first.alignment}% to ${latest.alignment}% across ${count} saved check-ins.
+            </p>
+          </div>
+
+          <div class="bg-[#0c0c12]/90 border border-zinc-800/90 rounded-xl p-4 space-y-1.5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Strongest Pillar Average</div>
+            <div class="font-orbitron text-xl font-bold" style="color:${strongest.meta.color};">
+              ${strongest.meta.label} (${strongest.avg}%)
+            </div>
+            <p class="font-mono text-[11px] text-zinc-400">
+              Highest sustained average score across your recorded history.
+            </p>
+          </div>
+
+          <div class="bg-[#0c0c12]/90 border border-zinc-800/90 rounded-xl p-4 space-y-1.5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Top Momentum Shift</div>
+            <div class="font-orbitron text-xl font-bold" style="color:${fastestGrowing.meta.color};">
+              ${fastestGrowing.meta.label} (${fastestGrowing.delta >= 0 ? '+' : ''}${fastestGrowing.delta}%)
+            </div>
+            <p class="font-mono text-[11px] text-zinc-400">
+              Biggest net gain since ${escapeHtml(first.label)}.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. AMBIENT PARTICLE CONSTELLATION CANVAS
+    // =========================================================================
+    const AMBIENT_THEMES = {
+      dashboard: {
+        rgbList: [
+          [168, 85, 247],  // Ultraviolet Purple
+          [255, 42, 95],   // Neon Crimson
+          [59, 130, 246]   // Cobalt Blue
+        ],
+        lineRgb: [168, 85, 247]
+      },
+      overview: {
+        rgbList: [
+          [59, 130, 246],  // Electric Cobalt Blue
+          [96, 165, 250],  // Sky Cyan-Blue
+          [232, 121, 249]  // Magenta Accent
+        ],
+        lineRgb: [59, 130, 246]
+      },
+      audio: {
+        rgbList: [
+          [220, 38, 38],   // Deep Crimson
+          [249, 115, 22],  // Vibrant Orange
+          [239, 68, 68]    // Fiery Red-Orange
+        ],
+        lineRgb: [234, 88, 12]
+      }
+    };
+
+    let currentAmbientPalette = structuredClone(AMBIENT_THEMES.dashboard);
+    let targetAmbientPalette = structuredClone(AMBIENT_THEMES.dashboard);
+
+    function setAmbientTheme(themeKey) {
+      const next = AMBIENT_THEMES[themeKey] || AMBIENT_THEMES.dashboard;
+      targetAmbientPalette = structuredClone(next);
+    }
+
+    function initAmbientParticles() {
+      const canvas = document.getElementById('ambient-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const desiredCount = Math.min(115, Math.max(55, Math.floor((width * height) / 14500)));
+        if (particles.length === 0) {
+          particles = Array.from({ length: desiredCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: 1.2 + Math.random() * 1.8,
+            colorIdx: Math.floor(Math.random() * 3)
+          }));
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      const maxDist = 225;
+      let lastFrameTime = performance.now();
+
+      function animate(now = performance.now()) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        // 2-second exponential blend factor (~95% settled at 2.0s)
+        const colorLerp = 1 - Math.exp(-dt * 1.5);
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Smoothly interpolate current RGB colors toward target theme over 2 seconds
+        for (let c = 0; c < 3; c++) {
+          for (let ch = 0; ch < 3; ch++) {
+            currentAmbientPalette.rgbList[c][ch] +=
+              (targetAmbientPalette.rgbList[c][ch] - currentAmbientPalette.rgbList[c][ch]) * colorLerp;
+          }
+        }
+        for (let ch = 0; ch < 3; ch++) {
+          currentAmbientPalette.lineRgb[ch] +=
+            (targetAmbientPalette.lineRgb[ch] - currentAmbientPalette.lineRgb[ch]) * colorLerp;
+        }
+
+        const lr = Math.round(currentAmbientPalette.lineRgb[0]);
+        const lg = Math.round(currentAmbientPalette.lineRgb[1]);
+        const lb = Math.round(currentAmbientPalette.lineRgb[2]);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+
+          const rgb = currentAmbientPalette.rgbList[p.colorIdx];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, 0.72)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.22;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    function initGaugePulseLoop() {
+      const cycleMs = 2400;
+
+      function tick(now) {
+        const rawT = (now % cycleMs) / cycleMs;
+        // Ease-in-out progress from 0 -> 1 over the active travel window (0..0.82), then brief pause
+        const activeSpan = 0.82;
+        const norm = Math.min(1, rawT / activeSpan);
+        const eased = norm < 0.5
+          ? 2 * norm * norm
+          : 1 - Math.pow(-2 * norm + 2, 2) / 2;
+
+        // Smooth fade in at 12 o'clock, bright along the arc, and smooth fade out at the filled tip
+        let opacity = 0;
+        if (rawT < activeSpan) {
+          if (norm < 0.16) {
+            opacity = norm / 0.16;
+          } else if (norm > 0.72) {
+            opacity = Math.max(0, 1 - (norm - 0.72) / 0.28);
+          } else {
+            opacity = 1;
+          }
+        }
+
+        const pulseNodes = document.querySelectorAll('[data-pulse-gauge="true"]');
+        for (let i = 0; i < pulseNodes.length; i++) {
+          const el = pulseNodes[i];
+          const fillLen = parseFloat(el.dataset.fillLen) || 0;
+          const segLen = parseFloat(el.dataset.segLen) || 10;
+          if (fillLen <= 0) continue;
+
+          // At eased = 0, pulse emerges from 12 o'clock (offset = +segLen)
+          // At eased = 1, leading edge stops right at fillLen (offset = -(fillLen - segLen))
+          const startOffset = segLen * 0.65;
+          const endOffset = -(fillLen - segLen);
+          const currentOffset = startOffset + (endOffset - startOffset) * eased;
+
+          el.setAttribute('stroke-dashoffset', currentOffset.toFixed(2));
+          el.setAttribute('opacity', (opacity * 0.92).toFixed(3));
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function initSunParallax() {
+      const sunWrap = document.getElementById('ambient-sun-parallax');
+      if (!sunWrap) return;
+
+      let currentY = window.scrollY * -0.22;
+      let targetY = currentY;
+      let ticking = false;
+
+      function updateParallax() {
+        currentY += (targetY - currentY) * 0.14;
+        sunWrap.style.setProperty('--sun-parallax-y', `${currentY.toFixed(2)}px`);
+
+        if (Math.abs(targetY - currentY) > 0.15) {
+          requestAnimationFrame(updateParallax);
+        } else {
+          currentY = targetY;
+          sunWrap.style.setProperty('--sun-parallax-y', `${currentY.toFixed(2)}px`);
+          ticking = false;
+        }
+      }
+
+      function onScroll() {
+        targetY = window.scrollY * -0.22;
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateParallax);
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
+    // =========================================================================
+    // 6C. PERSISTENT LOCAL MP3 AUDIO DECK & INDEXEDDB LIBRARY STORAGE
+    // =========================================================================
+    const AUDIO_DB_NAME = 'LifeDesignAudioStudioDB';
+    const AUDIO_STORE_NAME = 'tracks';
+    const AUDIO_META_KEY = 'life_design_audio_meta_v1';
+
+    let audioLibrary = [];
+    let currentTrackIndex = -1;
+    let isAudioLooping = false;
+    let isPlaylistLooping = true;
+    let isPlaylistShuffled = false;
+    let shuffleQueue = [];
+    let shuffleHistory = [];
+    let activeObjectUrl = null;
+    let isScrubbingAudio = false;
+
+    function formatDuration(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+
+    function updateAudioNavCount() {
+      const badge = document.getElementById('nav-audio-count');
+      const totalEl = document.getElementById('library-track-total');
+      if (badge) badge.textContent = audioLibrary.length;
+      if (totalEl) totalEl.textContent = `${audioLibrary.length} TRACK${audioLibrary.length === 1 ? '' : 'S'} STORED`;
+    }
+
+    function persistAudioOrder() {
+      try {
+        const order = audioLibrary.map(t => t.id);
+        localStorage.setItem(AUDIO_META_KEY, JSON.stringify({ order }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveTrackBlobToDB(track) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).put(track);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function deleteTrackFromDB(id) {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function clearAllTracksFromDB() {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadTracksFromDB() {
+      const statusEl = document.getElementById('library-storage-status');
+      try {
+        const db = await openAudioDB();
+        const records = await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+
+        let savedOrder = [];
+        try {
+          const meta = JSON.parse(localStorage.getItem(AUDIO_META_KEY) || '{}');
+          if (Array.isArray(meta.order)) savedOrder = meta.order;
+        } catch (e) {
+          savedOrder = [];
+        }
+
+        records.sort((a, b) => {
+          const ia = savedOrder.indexOf(a.id);
+          const ib = savedOrder.indexOf(b.id);
+          if (ia === -1 && ib === -1) return (a.createdAt || 0) - (b.createdAt || 0);
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+
+        audioLibrary = records;
+        updateAudioNavCount();
+
+        if (audioLibrary.length > 0 && currentTrackIndex === -1) {
+          loadTrackByIndex(0, false);
+        } else {
+          syncAudioUI();
+          renderAudioLibrary();
+        }
+        if (statusEl) statusEl.textContent = 'BROWSER AUDIO STORAGE: READY';
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'BROWSER AUDIO STORAGE: SESSION ONLY';
+        syncAudioUI();
+        renderAudioLibrary();
+      }
+    }
+
+    async function handleAudioFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList).filter(f => {
+        const lower = f.name.toLowerCase();
+        return (
+          f.type.includes('audio') ||
+          f.type === 'video/mp4' ||
+          lower.endsWith('.mp3') ||
+          lower.endsWith('.mp4')
+        );
+      });
+      if (files.length === 0) {
+        showToast('Please select valid .MP3 or .MP4 files');
+        return;
+      }
+
+      const wasEmpty = audioLibrary.length === 0;
+      const nowLabel = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+      for (const file of files) {
+        const isMp4 = file.name.toLowerCase().endsWith('.mp4') || file.type === 'video/mp4';
+        const cleanTitle = file.name.replace(/\.(mp3|mp4)$/i, '').trim() || file.name;
+        // Wrap MP4 blobs with an audio/mp4 MIME type so the <audio> element plays purely their audio stream
+        const audioBlob = isMp4 ? new Blob([file], { type: 'audio/mp4' }) : file;
+        const track = {
+          id: `trk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title: cleanTitle,
+          format: isMp4 ? 'MP4 AUDIO' : 'MP3',
+          size: file.size,
+          addedAt: nowLabel,
+          createdAt: Date.now(),
+          blob: audioBlob
+        };
+        audioLibrary.push(track);
+        await saveTrackBlobToDB(track);
+      }
+
+      persistAudioOrder();
+      updateAudioNavCount();
+      renderAudioLibrary();
+
+      if (wasEmpty && audioLibrary.length > 0) {
+        loadTrackByIndex(0, true);
+      } else {
+        if (isPlaylistShuffled) rebuildShuffleQueue(currentTrackIndex);
+        syncAudioUI();
+      }
+
+      showToast(`Added ${files.length} audio file${files.length === 1 ? '' : 's'} to library`);
+    }
+
+    function handleAudioUpload(event) {
+      handleAudioFiles(event.target.files);
+      event.target.value = '';
+    }
+
+    function rebuildShuffleQueue(excludeIdx = -1) {
+      const indices = audioLibrary.map((_, i) => i).filter(i => i !== excludeIdx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      shuffleQueue = indices;
+    }
+
+    function startPlaylistCycle() {
+      if (audioLibrary.length === 0) {
+        showToast('Add MP3 or MP4 files to start playlist playback');
+        return;
+      }
+      shuffleHistory = [];
+      if (isPlaylistShuffled) {
+        rebuildShuffleQueue(-1);
+        const firstIdx = shuffleQueue.shift();
+        loadTrackByIndex(firstIdx, true);
+      } else {
+        loadTrackByIndex(0, true);
+      }
+      showToast(isPlaylistShuffled ? 'Cycling playlist in shuffle mode' : 'Cycling through full playlist');
+    }
+
+    function togglePlaylistLoop() {
+      isPlaylistLooping = !isPlaylistLooping;
+      syncAudioUI();
+      showToast(isPlaylistLooping ? 'Playlist loop enabled (repeats all tracks)' : 'Playlist loop disabled (stops after last track)');
+    }
+
+    function togglePlaylistShuffle() {
+      isPlaylistShuffled = !isPlaylistShuffled;
+      shuffleHistory = [];
+      if (isPlaylistShuffled) {
+        rebuildShuffleQueue(currentTrackIndex);
+      } else {
+        shuffleQueue = [];
+      }
+      syncAudioUI();
+      showToast(isPlaylistShuffled ? 'Shuffle enabled (no repeats until full cycle)' : 'Shuffle disabled');
+    }
+
+    function loadTrackByIndex(idx, autoPlay = true) {
+      const player = document.getElementById('bg-audio-player');
+      if (!player || idx < 0 || idx >= audioLibrary.length) return;
+
+      const track = audioLibrary[idx];
+      if (!track || !track.blob) return;
+
+      currentTrackIndex = idx;
+      if (activeObjectUrl) {
+        URL.revokeObjectURL(activeObjectUrl);
+      }
+      activeObjectUrl = URL.createObjectURL(track.blob);
+      player.src = activeObjectUrl;
+      player.loop = isAudioLooping;
+
+      if (autoPlay) {
+        player.play().catch(() => {});
+      }
+
+      syncAudioUI();
+      renderAudioLibrary();
+    }
+
+    function toggleAudioPlayback() {
+      const player = document.getElementById('bg-audio-player');
+      if (!player) return;
+
+      if (currentTrackIndex === -1 && audioLibrary.length > 0) {
+        startPlaylistCycle();
+        return;
+      }
+      if (currentTrackIndex === -1) return;
+
+      if (player.paused) {
+        player.play().catch(() => {});
+      } else {
+        player.pause();
+      }
+      syncAudioUI();
+      renderAudioLibrary();
+    }
+
+    function prevTrack() {
+      if (audioLibrary.length === 0) return;
+      if (isPlaylistShuffled) {
+        if (shuffleHistory.length > 0) {
+          if (currentTrackIndex >= 0) shuffleQueue.unshift(currentTrackIndex);
+          const prevIdx = shuffleHistory.pop();
+          loadTrackByIndex(prevIdx, true);
+        } else {
+          const prevIdx = currentTrackIndex <= 0 ? audioLibrary.length - 1 : currentTrackIndex - 1;
+          loadTrackByIndex(prevIdx, true);
+        }
+        return;
+      }
+      const prevIdx = currentTrackIndex <= 0 ? audioLibrary.length - 1 : currentTrackIndex - 1;
+      loadTrackByIndex(prevIdx, true);
+    }
+
+    function nextTrack(fromAutoEnd = false) {
+      if (audioLibrary.length === 0) return;
+
+      if (isPlaylistShuffled) {
+        if (currentTrackIndex >= 0) {
+          shuffleHistory.push(currentTrackIndex);
+        }
+        if (shuffleQueue.length === 0) {
+          if (fromAutoEnd && !isPlaylistLooping) {
+            syncAudioUI();
+            renderAudioLibrary();
+            showToast('Finished shuffled playlist cycle');
+            return;
+          }
+          rebuildShuffleQueue(audioLibrary.length > 1 ? currentTrackIndex : -1);
+        }
+        const nextIdx = shuffleQueue.shift();
+        if (nextIdx !== undefined) {
+          loadTrackByIndex(nextIdx, true);
+        }
+        return;
+      }
+
+      const isAtEnd = currentTrackIndex >= audioLibrary.length - 1;
+      if (fromAutoEnd && isAtEnd && !isPlaylistLooping) {
+        syncAudioUI();
+        renderAudioLibrary();
+        showToast('Reached end of playlist');
+        return;
+      }
+
+      const nextIdx = (currentTrackIndex + 1) % audioLibrary.length;
+      loadTrackByIndex(nextIdx, true);
+    }
+
+    function seekAudio(pctVal) {
+      const player = document.getElementById('bg-audio-player');
+      const clampedPct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      setSeekVisualProgress(clampedPct);
+      if (!player || !Number.isFinite(player.duration) || player.duration <= 0) return;
+      player.currentTime = (clampedPct / 100) * player.duration;
+      syncAudioUI();
+    }
+
+    function setSeekVisualProgress(pct, isDisabled = false) {
+      const pctString = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+      ['audio-seek-track', 'studio-seek-track'].forEach(trackId => {
+        const trackEl = document.getElementById(trackId);
+        if (!trackEl) return;
+        trackEl.style.setProperty('--seek-pct', pctString);
+        trackEl.classList.toggle('is-disabled', isDisabled);
+      });
+    }
+
+    function toggleAudioLoop() {
+      const player = document.getElementById('bg-audio-player');
+      isAudioLooping = !isAudioLooping;
+      if (player) player.loop = isAudioLooping;
+      syncAudioUI();
+      showToast(isAudioLooping ? 'Audio loop enabled' : 'Audio loop disabled');
+    }
+
+    function setAudioVolume(val) {
+      const player = document.getElementById('bg-audio-player');
+      if (player) player.volume = Math.max(0, Math.min(1, Number(val)));
+    }
+
+    function moveTrack(idx, direction) {
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= audioLibrary.length) return;
+
+      const activeId = currentTrackIndex >= 0 && audioLibrary[currentTrackIndex]
+        ? audioLibrary[currentTrackIndex].id
+        : null;
+
+      const temp = audioLibrary[idx];
+      audioLibrary[idx] = audioLibrary[targetIdx];
+      audioLibrary[targetIdx] = temp;
+
+      if (activeId) {
+        currentTrackIndex = audioLibrary.findIndex(t => t.id === activeId);
+      }
+
+      persistAudioOrder();
+      renderAudioLibrary();
+    }
+
+    async function renameTrack(idx) {
+      const track = audioLibrary[idx];
+      if (!track) return;
+      const inputEl = document.getElementById(`rename-input-${track.id}`);
+      if (!inputEl) return;
+      const nextTitle = inputEl.value.trim();
+      if (!nextTitle) return;
+
+      track.title = nextTitle;
+      await saveTrackBlobToDB(track);
+      syncAudioUI();
+      renderAudioLibrary();
+      showToast('Track title updated');
+    }
+
+    function startTrackRename(id) {
+      const rowDisplay = document.getElementById(`track-display-${id}`);
+      const rowEdit = document.getElementById(`track-edit-${id}`);
+      const inputEl = document.getElementById(`rename-input-${id}`);
+      if (rowDisplay && rowEdit) {
+        rowDisplay.classList.add('hidden');
+        rowEdit.classList.remove('hidden');
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        }
+      }
+    }
+
+    async function removeTrack(idx) {
+      const track = audioLibrary[idx];
+      if (!track) return;
+
+      const wasPlayingCurrent = idx === currentTrackIndex;
+      const player = document.getElementById('bg-audio-player');
+
+      await deleteTrackFromDB(track.id);
+      audioLibrary.splice(idx, 1);
+      persistAudioOrder();
+      updateAudioNavCount();
+
+      if (audioLibrary.length === 0) {
+        currentTrackIndex = -1;
+        shuffleQueue = [];
+        shuffleHistory = [];
+        if (player) {
+          player.pause();
+          player.removeAttribute('src');
+          player.load();
+        }
+        if (activeObjectUrl) {
+          URL.revokeObjectURL(activeObjectUrl);
+          activeObjectUrl = null;
+        }
+      } else {
+        if (wasPlayingCurrent) {
+          const nextIdx = Math.min(idx, audioLibrary.length - 1);
+          loadTrackByIndex(nextIdx, false);
+        } else if (idx < currentTrackIndex) {
+          currentTrackIndex -= 1;
+        }
+        if (isPlaylistShuffled) rebuildShuffleQueue(currentTrackIndex);
+      }
+
+      syncAudioUI();
+      renderAudioLibrary();
+      showToast('Removed track from library');
+    }
+
+    async function clearAudioLibrary() {
+      const player = document.getElementById('bg-audio-player');
+      await clearAllTracksFromDB();
+      audioLibrary = [];
+      currentTrackIndex = -1;
+      shuffleQueue = [];
+      shuffleHistory = [];
+      persistAudioOrder();
+      updateAudioNavCount();
+
+      if (player) {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+      }
+      if (activeObjectUrl) {
+        URL.revokeObjectURL(activeObjectUrl);
+        activeObjectUrl = null;
+      }
+
+      syncAudioUI();
+      renderAudioLibrary();
+      showToast('Cleared stored MP3 library');
+    }
+
+    function syncAudioUI() {
+      const player = document.getElementById('bg-audio-player');
+      const hasTracks = audioLibrary.length > 0;
+      const activeTrack = currentTrackIndex >= 0 ? audioLibrary[currentTrackIndex] : null;
+      const isPlaying = player && !player.paused && activeTrack;
+
+      const curTime = player ? player.currentTime : 0;
+      const durTime = player && Number.isFinite(player.duration) ? player.duration : 0;
+      const exactPct = durTime > 0 ? Math.min(100, Math.max(0, (curTime / durTime) * 100)) : 0;
+      const timeText = `${formatDuration(curTime)} / ${formatDuration(durTime)}`;
+
+      setSeekVisualProgress(exactPct, !activeTrack);
+
+      // Mini Header Deck Elements
+      const titleEl = document.getElementById('audio-track-title');
+      const timeEl = document.getElementById('audio-time-display');
+      const seekEl = document.getElementById('audio-seek-bar');
+      const playBtn = document.getElementById('audio-play-btn');
+      const playIcon = document.getElementById('audio-play-icon');
+      const prevBtn = document.getElementById('audio-prev-btn');
+      const nextBtn = document.getElementById('audio-next-btn');
+      const loopBtn = document.getElementById('audio-loop-btn');
+
+      if (titleEl) titleEl.textContent = activeTrack ? activeTrack.title : 'NO AUDIO LOADED';
+      if (timeEl) timeEl.textContent = timeText;
+      if (seekEl) {
+        seekEl.disabled = !activeTrack;
+        if (!isScrubbingAudio) seekEl.value = exactPct.toFixed(1);
+      }
+      if (playBtn) playBtn.disabled = !hasTracks;
+      if (prevBtn) prevBtn.disabled = audioLibrary.length < 2;
+      if (nextBtn) nextBtn.disabled = audioLibrary.length < 2;
+      if (playIcon) playIcon.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      if (loopBtn) {
+        loopBtn.className = isAudioLooping
+          ? 'px-2 py-1 rounded font-mono text-[10px] border border-purple-400/60 bg-purple-500/20 text-purple-200 transition'
+          : 'px-2 py-1 rounded font-mono text-[10px] border border-zinc-800 text-zinc-400 hover:text-purple-300 transition';
+      }
+
+      // Page 3 Studio Deck Elements
+      const studioBadge = document.getElementById('studio-playback-badge');
+      const studioTitle = document.getElementById('studio-track-title');
+      const studioMeta = document.getElementById('studio-track-meta');
+      const studioTime = document.getElementById('studio-time-readout');
+      const studioSeek = document.getElementById('studio-seek-bar');
+      const studioPlay = document.getElementById('studio-play-btn');
+      const studioPrev = document.getElementById('studio-prev-btn');
+      const studioNext = document.getElementById('studio-next-btn');
+      const studioLoop = document.getElementById('studio-loop-btn');
+
+      if (studioBadge) {
+        studioBadge.textContent = isPlaying ? 'PLAYING' : activeTrack ? 'PAUSED' : 'STANDBY';
+        studioBadge.className = isPlaying
+          ? 'px-2.5 py-1 rounded bg-fuchsia-500/20 border border-fuchsia-400/50 font-mono text-xs text-fuchsia-200 font-semibold'
+          : 'px-2.5 py-1 rounded bg-[#0c0c12] border border-zinc-700 font-mono text-xs text-zinc-400 font-semibold';
+      }
+      if (studioTitle) studioTitle.textContent = activeTrack ? activeTrack.title : 'No Track Selected';
+      if (studioMeta) {
+        studioMeta.textContent = activeTrack
+          ? `Track ${currentTrackIndex + 1} of ${audioLibrary.length} • ${activeTrack.format || 'MP3'} • ${formatBytes(activeTrack.size)}`
+          : 'Select or upload an MP3 / MP4 to begin';
+      }
+      if (studioTime) studioTime.textContent = timeText;
+      if (studioSeek) {
+        studioSeek.disabled = !activeTrack;
+        if (!isScrubbingAudio) studioSeek.value = exactPct.toFixed(1);
+      }
+      if (studioPlay) {
+        studioPlay.disabled = !hasTracks;
+        studioPlay.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      }
+      if (studioPrev) studioPrev.disabled = audioLibrary.length < 2;
+      if (studioNext) studioNext.disabled = audioLibrary.length < 2;
+      if (studioLoop) {
+        studioLoop.textContent = isAudioLooping ? 'LOOP TRACK: ON' : 'LOOP TRACK: OFF';
+        studioLoop.className = isAudioLooping
+          ? 'px-3 py-2 rounded-lg font-mono text-xs border border-purple-400/60 bg-purple-500/20 text-purple-200 transition'
+          : 'px-3 py-2 rounded-lg font-mono text-xs border border-zinc-800 text-zinc-400 hover:text-purple-300 transition';
+      }
+
+      // Playlist Section Controls
+      const cycleBtn = document.getElementById('playlist-cycle-btn');
+      const plLoopBtn = document.getElementById('playlist-loop-btn');
+      const plShuffleBtn = document.getElementById('playlist-shuffle-btn');
+      const queueStatusEl = document.getElementById('playlist-queue-status');
+
+      if (cycleBtn) {
+        cycleBtn.disabled = !hasTracks;
+        cycleBtn.classList.toggle('opacity-40', !hasTracks);
+        cycleBtn.classList.toggle('pointer-events-none', !hasTracks);
+      }
+      if (plLoopBtn) {
+        plLoopBtn.textContent = isPlaylistLooping ? 'PLAYLIST LOOP: ON' : 'PLAYLIST LOOP: OFF';
+        plLoopBtn.className = isPlaylistLooping
+          ? 'px-3 py-1.5 rounded-lg font-mono text-xs border border-blue-400/60 bg-blue-500/20 text-blue-200 transition'
+          : 'px-3 py-1.5 rounded-lg font-mono text-xs border border-zinc-800 bg-[#14141c] text-zinc-400 hover:text-blue-300 transition';
+      }
+      if (plShuffleBtn) {
+        plShuffleBtn.textContent = isPlaylistShuffled ? 'SHUFFLE: ON' : 'SHUFFLE: OFF';
+        plShuffleBtn.className = isPlaylistShuffled
+          ? 'px-3 py-1.5 rounded-lg font-mono text-xs border border-fuchsia-400/60 bg-fuchsia-500/20 text-fuchsia-200 transition'
+          : 'px-3 py-1.5 rounded-lg font-mono text-xs border border-zinc-800 bg-[#14141c] text-zinc-400 hover:text-fuchsia-300 transition';
+      }
+      if (queueStatusEl) {
+        if (!hasTracks) {
+          queueStatusEl.textContent = 'QUEUE: EMPTY';
+        } else if (isPlaylistShuffled) {
+          const remaining = shuffleQueue.length;
+          queueStatusEl.textContent = `SHUFFLE CYCLE: ${audioLibrary.length - remaining}/${audioLibrary.length} PLAYED`;
+        } else {
+          queueStatusEl.textContent = `ORDER: SEQUENTIAL (${isPlaylistLooping ? 'LOOPING' : '1 PASS'})`;
+        }
+      }
+    }
+
+    function renderAudioLibrary() {
+      const listEl = document.getElementById('stored-mp3-list');
+      if (!listEl) return;
+
+      const player = document.getElementById('bg-audio-player');
+      const isPlaying = player && !player.paused;
+
+      if (audioLibrary.length === 0) {
+        listEl.innerHTML = `
+          <div class="border border-dashed border-zinc-800 rounded-xl p-8 text-center space-y-2">
+            <div class="font-mono text-xs text-zinc-400">NO AUDIO TRACKS IN YOUR LIBRARY YET</div>
+            <p class="text-xs text-zinc-500">Upload an MP3 or MP4 on the left or click "+ ADD AUDIO" above. Saved tracks stay in your playlist automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = audioLibrary.map((track, idx) => {
+        const isCurrent = idx === currentTrackIndex;
+        const formatBadge = track.format === 'MP4 AUDIO'
+          ? '<span class="px-1.5 py-0.2 rounded bg-blue-500/15 border border-blue-400/35 text-blue-300 text-[9px] font-mono shrink-0">MP4 AUDIO</span>'
+          : '<span class="px-1.5 py-0.2 rounded bg-purple-500/15 border border-purple-400/35 text-purple-300 text-[9px] font-mono shrink-0">MP3</span>';
+        return `
+          <div class="bg-[#0c0c12]/95 border ${isCurrent ? 'border-fuchsia-400/60 shadow-[0_0_16px_rgba(232,121,249,0.14)]' : 'border-zinc-800/90 hover:border-purple-500/35'} rounded-xl p-3 flex items-center justify-between gap-3 transition">
+            <!-- Left: Play Trigger & Title -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button
+                type="button"
+                onclick="${isCurrent ? 'toggleAudioPlayback()' : `loadTrackByIndex(${idx}, true)`}"
+                class="w-9 h-9 rounded-lg ${isCurrent ? 'bg-fuchsia-500/25 border-fuchsia-400/60 text-fuchsia-200' : 'bg-[#14141c] hover:bg-purple-500/20 border-zinc-700 text-zinc-200'} border flex items-center justify-center font-mono text-xs font-bold shrink-0 transition"
+                title="${isCurrent && isPlaying ? 'Pause' : 'Play track'}"
+              >
+                ${isCurrent && isPlaying ? '||' : '&#9654;'}
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div id="track-display-${track.id}" class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] text-zinc-500">#${idx + 1}</span>
+                    <button
+                      type="button"
+                      onclick="loadTrackByIndex(${idx}, true)"
+                      class="font-sans text-xs sm:text-sm font-medium ${isCurrent ? 'text-fuchsia-200' : 'text-zinc-100 hover:text-purple-300'} truncate text-left"
+                    >
+                      ${escapeHtml(track.title)}
+                    </button>
+                    ${formatBadge}
+                  </div>
+                  <div class="font-mono text-[10px] text-zinc-500 mt-0.5">
+                    ${formatBytes(track.size)} &bull; Added ${escapeHtml(track.addedAt || 'Recently')}
+                  </div>
+                </div>
+
+                <!-- Inline Rename Form -->
+                <div id="track-edit-${track.id}" class="hidden flex items-center gap-1.5">
+                  <input
+                    id="rename-input-${track.id}"
+                    type="text"
+                    value="${escapeHtml(track.title)}"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();renameTrack(${idx});} if(event.key==='Escape'){renderAudioLibrary();}"
+                    class="flex-1 bg-[#14141c] border border-purple-400/60 rounded px-2 py-1 text-xs text-zinc-100 outline-none"
+                  />
+                  <button
+                    type="button"
+                    onclick="renameTrack(${idx})"
+                    class="px-2 py-1 rounded bg-purple-500/25 border border-purple-400/50 font-mono text-[10px] text-purple-200"
+                  >SAVE</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Reorder, Rename, Delete Controls -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="moveTrack(${idx}, -1)"
+                ${idx === 0 ? 'disabled' : ''}
+                title="Move up"
+                class="px-2 py-1 rounded bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-30 border border-zinc-800 font-mono text-[11px] text-zinc-300 transition"
+              >&uarr;</button>
+              <button
+                type="button"
+                onclick="moveTrack(${idx}, 1)"
+                ${idx === audioLibrary.length - 1 ? 'disabled' : ''}
+                title="Move down"
+                class="px-2 py-1 rounded bg-[#14141c] hover:bg-purple-500/20 disabled:opacity-30 border border-zinc-800 font-mono text-[11px] text-zinc-300 transition"
+              >&darr;</button>
+              <button
+                type="button"
+                onclick="startTrackRename('${track.id}')"
+                title="Rename track"
+                class="px-2 py-1 rounded bg-[#14141c] hover:bg-blue-500/20 border border-zinc-800 font-mono text-[10px] text-zinc-300 transition"
+              >EDIT</button>
+              <button
+                type="button"
+                onclick="removeTrack(${idx})"
+                title="Remove from library"
+                class="px-2 py-1 rounded bg-[#14141c] hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-500/50 font-mono text-xs text-zinc-400 hover:text-rose-300 transition"
+              >&times;</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initAudioEngine() {
+      const player = document.getElementById('bg-audio-player');
+      const dropzone = document.getElementById('studio-dropzone');
+      const miniDeck = document.getElementById('audio-deck');
+
+      if (player) {
+        player.volume = 0.75;
+        player.addEventListener('timeupdate', syncAudioUI);
+        player.addEventListener('loadedmetadata', syncAudioUI);
+        player.addEventListener('play', () => {
+          syncAudioUI();
+          renderAudioLibrary();
+        });
+        player.addEventListener('pause', () => {
+          syncAudioUI();
+          renderAudioLibrary();
+        });
+        player.addEventListener('ended', () => {
+          if (!isAudioLooping && audioLibrary.length > 0) {
+            nextTrack(true);
+          } else {
+            syncAudioUI();
+            renderAudioLibrary();
+          }
+        });
+      }
+
+      // Enable drag-and-drop MP3 uploads on both the Studio dropzone and header mini-deck
+      [dropzone, miniDeck].forEach(zone => {
+        if (!zone) return;
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('border-fuchsia-400', 'bg-purple-950/30');
+        });
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('border-fuchsia-400', 'bg-purple-950/30');
+        });
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('border-fuchsia-400', 'bg-purple-950/30');
+          if (e.dataTransfer && e.dataTransfer.files) {
+            handleAudioFiles(e.dataTransfer.files);
+          }
+        });
+      });
+
+      // Pause 1-second ease only while actively dragging the black hole slider handle
+      const seekPairs = [
+        { inputId: 'audio-seek-bar', trackId: 'audio-seek-track' },
+        { inputId: 'studio-seek-bar', trackId: 'studio-seek-track' }
+      ];
+      seekPairs.forEach(({ inputId, trackId }) => {
+        const inputEl = document.getElementById(inputId);
+        const trackEl = document.getElementById(trackId);
+        if (!inputEl || !trackEl) return;
+
+        const startDrag = () => {
+          if (inputEl.disabled) return;
+          isScrubbingAudio = true;
+          trackEl.classList.add('is-dragging');
+        };
+        const endDrag = () => {
+          if (!isScrubbingAudio) return;
+          isScrubbingAudio = false;
+          trackEl.classList.remove('is-dragging');
+        };
+
+        inputEl.addEventListener('pointerdown', startDrag);
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+      });
+
+      loadTracksFromDB();
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      renderPillars();
+      updateHeaderAndRadar();
+      renderReflections();
+      updateCheckInBadge();
+
+      const promptEl = document.getElementById('odyssey-prompt');
+      if (promptEl) {
+        promptEl.textContent = ODYSSEY_PROMPTS[appState.promptIndex % ODYSSEY_PROMPTS.length];
+      }
+
+      initAmbientParticles();
+      initGaugePulseLoop();
+      initSunParallax();
+      initAudioEngine();
+
+      switchPage(appState.activePage || 'dashboard', true);
+    });
+  </script>
+</body>
+</html>
